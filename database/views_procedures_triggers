@@ -32,10 +32,30 @@ begin
 end //
 delimiter ;
 
--- TRIGGERS
+-- TRIGGER: ver se o tipo de ingresso inserido eh compativel com a regra
 delimiter //
 create trigger validacao_tipo_ingresso
 before insert on ingresso for each row
 begin
-	declare idade_visitante int
-    select timestampdiff(year, data_nasc, curdate()) as
+    declare idade_visitante int;
+    declare eh_gratis boolean;
+    declare eh_estudante boolean;
+
+    select timestampdiff(year, visitante.data_nasc, date(new.data_hora)), visitante.eh_estudante
+    into idade_visitante, eh_estudante
+    from visitante where cpf_v = new.id_visitante;
+
+    set eh_gratis = (idade_visitante <= 10) or (idade_visitante >= 60);
+
+    if eh_gratis and new.tipo_ingresso <> 'gratuita' then
+        set new.tipo_ingresso = 'gratuita';
+
+    elseif eh_estudante and new.tipo_ingresso <> 'meia' then
+        set new.tipo_ingresso = 'meia';
+
+    elseif eh_estudante = false and eh_gratis = false and new.tipo_ingresso <> 'inteira' then
+        set new.tipo_ingresso = 'inteira';
+    end if;
+
+end //
+delimiter ;
