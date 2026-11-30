@@ -1,6 +1,6 @@
 use zoo;
 
--- views dos atributos virtuais
+-- VIEWS
 create view idade_animal as
 select animal.id_pet, animal.nome_animal,
 	timestampdiff(year, animal.data_nasc, curdate()) as anos,
@@ -9,8 +9,33 @@ from animal;
 
 create view idade_func as
 select funcionario.cpf_f, funcionario.nome,
-	timestampdiff(year, funcionario.data_nasc, curdate()) as anos,
-    timestampdiff(month, funcionario.data_nasc, curdate()) % 12 as meses
+	timestampdiff(year, funcionario.data_nasc, curdate()) as anos
 from funcionario;
 
--- procedures: dados de ingresso-visitante
+-- PROCEDURES: quais animais estao em determinado viveiro
+delimiter // 
+create procedure animais_no_viveiro (in c_viveiro int)
+begin
+	select animal.id_pet, animal.nome_animal, especie.nome_popular from animal
+    join especie on especie.nome_cientifico = animal.id_especie
+    where animal.id_viveiro = c_viveiro;
+end //
+delimiter ;
+
+-- quem comprou ingresso em determinado dia
+delimiter //
+create procedure ingressos_no_dia (in data_vendas date)
+begin
+	select visitante.cpf_v, ingresso.tipo_ingresso, ingresso.forma_pagamento from ingresso
+    join visitante on visitante.cpf_v = ingresso.id_visitante
+    where date(ingresso.data_hora) = data_vendas;
+end //
+delimiter ;
+
+-- TRIGGERS
+delimiter //
+create trigger validacao_tipo_ingresso
+before insert on ingresso for each row
+begin
+	declare idade_visitante int
+    select timestampdiff(year, data_nasc, curdate()) as
