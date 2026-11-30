@@ -3,7 +3,7 @@
 #include <string.h>
 
 int especie_inserir(MYSQL *conn, const Especie *e) {
-    const char *sql = "INSERT INTO especie (nome_cientifico, nome_popular, reino, tipo_alimentacao) VALUES (?, ?, ?, ?)";
+    const char *sql = "INSERT INTO especie (nome_cientifico, nome_popular, classe, tipo_alimentacao) VALUES (?, ?, ?, ?)";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -18,7 +18,7 @@ int especie_inserir(MYSQL *conn, const Especie *e) {
 
     unsigned long len_cient = strlen(e->nome_cientifico);
     unsigned long len_pop   = strlen(e->nome_popular);
-    unsigned long len_reino = strlen(e->reino);
+    unsigned long len_classe = strlen(e->classe);
     unsigned long len_alim  = strlen(e->tipo_alimentacao);
 
     bind[0].buffer_type = MYSQL_TYPE_STRING;
@@ -30,8 +30,8 @@ int especie_inserir(MYSQL *conn, const Especie *e) {
     bind[1].length = &len_pop;
 
     bind[2].buffer_type = MYSQL_TYPE_STRING;
-    bind[2].buffer = (char *)e->reino;
-    bind[2].length = &len_reino;
+    bind[2].buffer = (char *)e->classe;
+    bind[2].length = &len_classe;
 
     bind[3].buffer_type = MYSQL_TYPE_STRING;
     bind[3].buffer = (char *)e->tipo_alimentacao;
@@ -48,7 +48,7 @@ int especie_inserir(MYSQL *conn, const Especie *e) {
 }
 
 void especie_listar(MYSQL *conn) {
-    const char *sql = "SELECT nome_cientifico, nome_popular, reino, tipo_alimentacao FROM especie";
+    const char *sql = "SELECT nome_cientifico, nome_popular, classe, tipo_alimentacao FROM especie";
     if (mysql_query(conn, sql) != 0) {
         fprintf(stderr, "Erro ao listar: %s\n", mysql_error(conn));
         return;
@@ -57,7 +57,7 @@ void especie_listar(MYSQL *conn) {
     MYSQL_RES *res = mysql_store_result(conn);
     if (!res) return;
 
-    printf("\n%-25s | %-20s | %-12s | %-12s\n", "Nome Cientifico", "Nome Popular", "Reino", "Alimentacao");
+    printf("\n%-25s | %-20s | %-12s | %-12s\n", "Nome Cientifico", "Nome Popular", "Classe", "Alimentacao");
     printf("----------------------------------------------------------------------------\n");
 
     MYSQL_ROW row;
@@ -73,7 +73,7 @@ void especie_listar(MYSQL *conn) {
 }
 
 int especie_atualizar(MYSQL *conn, const Especie *e) {
-    const char *sql = "UPDATE especie SET nome_popular = ?, reino = ?, tipo_alimentacao = ? WHERE nome_cientifico = ?";
+    const char *sql = "UPDATE especie SET nome_popular = ?, classe = ?, tipo_alimentacao = ? WHERE nome_cientifico = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -87,7 +87,7 @@ int especie_atualizar(MYSQL *conn, const Especie *e) {
     memset(bind, 0, sizeof(bind));
 
     unsigned long len_pop   = strlen(e->nome_popular);
-    unsigned long len_reino = strlen(e->reino);
+    unsigned long len_classe = strlen(e->classe);
     unsigned long len_alim  = strlen(e->tipo_alimentacao);
     unsigned long len_cient = strlen(e->nome_cientifico);
 
@@ -97,8 +97,8 @@ int especie_atualizar(MYSQL *conn, const Especie *e) {
     bind[0].length = &len_pop;
 
     bind[1].buffer_type = MYSQL_TYPE_STRING;
-    bind[1].buffer = (char *)e->reino;
-    bind[1].length = &len_reino;
+    bind[1].buffer = (char *)e->classe;
+    bind[1].length = &len_classe;
 
     bind[2].buffer_type = MYSQL_TYPE_STRING;
     bind[2].buffer = (char *)e->tipo_alimentacao;

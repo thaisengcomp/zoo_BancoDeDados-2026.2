@@ -6,7 +6,7 @@
 typedef struct {
     char nome_cientifico[61];
     char nome_popular[61];
-    char reino[16];
+    char classe[61]; // 'mamifero', 'ave', 'reptil', 'anfibio', 'peixe', 'inseto'
     char tipo_alimentacao[15]; // 'herbivoro', 'carnivoro', 'onivoro'
 } Especie;
 

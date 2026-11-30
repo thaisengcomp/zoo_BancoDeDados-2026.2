@@ -4,7 +4,7 @@ use zoo;
 create table especie
 	(nome_cientifico varchar(60) primary key not null,
     nome_popular varchar(60) not null,
-    reino varchar(15),
+    classe varchar(60) not null, -- 'mamifero', 'ave', 'reptil', 'anfibio', 'peixe', 'inseto'
     tipo_alimentacao enum('herbivoro', 'carnivoro', 'onivoro') not null
     );
 

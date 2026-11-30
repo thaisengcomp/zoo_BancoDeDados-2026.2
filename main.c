@@ -31,7 +31,7 @@ int main(void) {
             Especie e;
             ler_texto("Nome cientifico: ", e.nome_cientifico, sizeof(e.nome_cientifico));
             ler_texto("Nome popular: ", e.nome_popular, sizeof(e.nome_popular));
-            ler_texto("Reino: ", e.reino, sizeof(e.reino));
+            ler_texto("Classe: ", e.classe, sizeof(e.classe));
             ler_texto("Alimentacao (herbivoro/carnivoro/onivoro): ", e.tipo_alimentacao, sizeof(e.tipo_alimentacao));
 
             if (especie_inserir(conn, &e)) {
@@ -43,7 +43,7 @@ int main(void) {
             Especie e;
             ler_texto("Nome cientifico da especie a atualizar: ", e.nome_cientifico, sizeof(e.nome_cientifico));
             ler_texto("Novo nome popular: ", e.nome_popular, sizeof(e.nome_popular));
-            ler_texto("Novo reino: ", e.reino, sizeof(e.reino));
+            ler_texto("Nova classe (ave/mamifero/reptil/peixe/inseto): ", e.classe, sizeof(e.classe));
             ler_texto("Nova alimentacao (herbivoro/carnivoro/onivoro): ", e.tipo_alimentacao, sizeof(e.tipo_alimentacao));
 
             if (especie_atualizar(conn, &e)) {
