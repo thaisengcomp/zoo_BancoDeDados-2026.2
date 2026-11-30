@@ -3,9 +3,9 @@ use zoo;
 insert into especie (nome_cientifico, nome_popular, classe, tipo_alimentacao) values
 ('Pygoscelis adeliae', 'Pinguim-de-adélia', 'ave', 'carnivoro'),
 ('Lontra canadensis', 'Lontra-do-canadá', 'mamifero', 'carnivoro'),
-('Equus quagga', 'Zebra-das-planícies', 'mamifero', 'herbivoro'),
+('Equus quagga', 'Zebra-das-planicies', 'mamifero', 'herbivoro'),
 ('Giraffa camelopardalis', 'Girafa', 'mamifero', 'herbivoro'),
-('Hippopotamus amphibius', 'Hipopótamo', 'mamifero', 'herbivoro'),
+('Hippopotamus amphibius', 'Hipopotamo', 'mamifero', 'herbivoro'),
 ('Panthera leo', 'Leao', 'mamifero', 'carnivoro'),
 ('Lemur catta', 'Lemure-de-cauda-anelada', 'mamifero', 'onivoro'),
 ('Daubentonia madagascariensis', 'Aie-aie (Lemure)', 'mamifero', 'onivoro'),
@@ -84,6 +84,9 @@ insert into visitante (cpf_v, nome, data_nasc) values
 ('20000000008', 'Marina Sena',			'1996-09-26'),
 ('20000000009', 'Zara Larsson',			'1997-12-16'),
 ('20000000010', 'Isabela Lopes',		'2021-12-03');
+
+update visitante set eh_estudante = true where cpf_v = '20000000005';
+update visitante set eh_estudante = true where cpf_v = '20000000008';
 
 insert into manutencao (cod_manutencao, data_hora_manutencao, tipo_manutencao, id_viveiro) values
 (1, '2026-11-01 08:00:00', 'limpeza',  1),
