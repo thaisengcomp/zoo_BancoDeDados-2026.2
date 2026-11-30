@@ -8,9 +8,9 @@ Desenvolvido por [Danilo Alves](https://github.com/alvesribeirodan) e [Thaís Ro
 3. [Modelo Relacional](mod_rel.md)
 4. Codigos SQL
 
-   [Banco de dados](codigo_SQL)
+   [Banco de dados](database/01_schemas.sql)
    
-   [Dados](dados_zoo)
+   [Dados](database/dados_zoo.sql)
    
-   [Views, procedures e trigers](views_procedures_triggers)
+   [Views, procedures e triggers](database/views_procedures_triggers.sql)
    
