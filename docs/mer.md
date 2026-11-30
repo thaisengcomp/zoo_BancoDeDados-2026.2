@@ -2,7 +2,7 @@
 
 Para esse modelo, utilizamos as seguintes regras de negócio:
 
-Um **ANIMAL** possui um número de identidade própria, nome, peso (em kg), altura (em cm), status (vivo ou morto), país de origem, sexo, data de nascimento e idade. Cada animal tem uma única **ESPÉCIE**, que é identificada pelo nome científico, e também possui nome popular, reino e tipo de alimentação. Uma espécie pode ter nenhum ou vários animais, mas um animal tem uma única espécie.
+Um **ANIMAL** possui um número de identidade própria, nome, peso (em kg), altura (em cm), status (vivo ou morto), país de origem, sexo, data de nascimento e idade. Cada animal tem uma única **ESPÉCIE**, que é identificada pelo nome científico, e também possui nome popular, classe e tipo de alimentação. Uma espécie pode ter nenhum ou vários animais, mas um animal tem uma única espécie.
 
 A **ALIMENTAÇÃO** de um animal é identificada pelo nome do alimento, com as informações de tipo de alimento (planta, grão, carne ou viva) e o fornecedor. Só há um único fornecedor para cada nome de alimento e a única informação necessária é o nome do fornecedor. Uma alimentação pode ser de nenhum ou vários animais e um animal pode ter um ou vários tipos de alimentação.
 
@@ -16,7 +16,7 @@ Um **VETERINÁRIO** é identificado pelo CPF herdado de funcionário e possui um
 
 Um **FUNCIONÁRIO** é identificado pelo seu CPF e possui nome, sexo, cargo, salario, data de nascimento e idade, data em que foi contratado, endereço com número, bairro e cidade/estado, telefone e email; ele pode ter vários telefones, mas possui um único email. Um departamento pode ter nenhum ou vários funcionários e os funcionários pertencem a um único departamento. Um veterinário é funcionário e podem haver um ou vários veterinários. Uma manutenção é feita por um ou vários funcionários e um funcionário pode fazer nenhuma ou várias manutenções. 
 
-Um **INGRESSO** possui um código único, tipo de ingresso, data e hora da compra e forma de pagamento (pix, dinheiro, crédito ou débito). Um **VISITANTE** possui CPF, nome e data de nascimento. Um visitante pode comprar um ou vários ingressos e um ingresso pode ser comprado por um único visitante. Um ingresso é vendido por exatamente um funcionário e um funcionário pode vender nenhum ou vários ingressos.
+Um **INGRESSO** possui um código único, tipo de ingresso, data e hora da compra e forma de pagamento (pix, dinheiro, crédito ou débito). Um **VISITANTE** possui CPF, nome, data de nascimento e a informação de ser ou não estudante. Um visitante pode comprar um ou vários ingressos e um ingresso pode ser comprado por um único visitante. Um ingresso é vendido por exatamente um funcionário e um funcionário pode vender nenhum ou vários ingressos.
 
 <img src="imagens/zoo_mer.png"/>
 
