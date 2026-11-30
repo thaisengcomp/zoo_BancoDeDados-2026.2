@@ -105,8 +105,7 @@ void menu_viveiros(MYSQL *conn) {
             Viveiro v;
             ler_texto("Codigo do viveiro a atualizar: ", buf, sizeof(buf));
             sscanf(buf, "%d", &v.cod_viveiro);
-            ler_texto("Novo tipo (naturalista/fechado/aquatico): ", v.tipo_viveiro, sizeof(v.tipo_viveiro));
-
+            escolher_opcao("Tipo:", viveiros, 3, v.tipo_viveiro);
             if (viveiro_atualizar(conn, &v)) printf("Viveiro atualizado!\n");
             else printf("Nenhum viveiro encontrado (ou dados identicos).\n");
         } else if (opcao == 4) {
