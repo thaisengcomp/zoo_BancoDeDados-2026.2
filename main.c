@@ -3,13 +3,41 @@
 #include "config/db.h"
 #include "dao/especie_dao.h"
 #include "dao/viveiro_dao.h"
+#include "dao/animal_dao.h"
 
 void ler_texto(const char *prompt, char *dest, int tam) {
     printf("%s", prompt);
     if (fgets(dest, tam, stdin) != NULL) {
-        dest[strcspn(dest, "\n")] = '\0';
+        if (strchr(dest, '\n') == NULL) {
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF);
+        } else {
+            dest[strcspn(dest, "\n")] = '\0';
+        }
     }
 }
+
+void escolher_opcao(const char *titulo, const char *opcoes[], int total, char *dest) {
+    char buf[16];
+    int escolha = 0;
+
+    while (escolha < 1 || escolha > total) {
+        printf("%s\n", titulo);
+        for (int i = 0; i < total; i++) {
+            printf("  %d. %s\n", i + 1, opcoes[i]);
+        }
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &escolha);
+    }
+
+    strcpy(dest, opcoes[escolha - 1]);
+}
+
+const char *classes[] = {"Mamifero", "Ave", "Reptil", "Anfibio", "Peixe"};
+const char *alimentacoes[] = {"herbivoro", "carnivoro", "onivoro"};
+const char *viveiros[] = {"naturalista", "fechado", "aquatico"};
+const char *status_opcoes[] = {"vivo", "morto"};
+const char *sexos[] = {"M", "F"};
 
 void menu_especies(MYSQL *conn) {
     int opcao = -1;
@@ -29,8 +57,8 @@ void menu_especies(MYSQL *conn) {
             Especie e;
             ler_texto("Nome cientifico: ", e.nome_cientifico, sizeof(e.nome_cientifico));
             ler_texto("Nome popular: ", e.nome_popular, sizeof(e.nome_popular));
-            ler_texto("Classe: ", e.classe, sizeof(e.classe));
-            ler_texto("Alimentacao (herbivoro/carnivoro/onivoro): ", e.tipo_alimentacao, sizeof(e.tipo_alimentacao));
+            escolher_opcao("Classe:", classes, 5, e.classe);
+            escolher_opcao("Alimentacao:", alimentacoes, 3, e.tipo_alimentacao);
 
             if (especie_inserir(conn, &e)) printf("Especie cadastrada!\n");
         } else if (opcao == 2) {
@@ -39,8 +67,8 @@ void menu_especies(MYSQL *conn) {
             Especie e;
             ler_texto("Nome cientifico da especie a atualizar: ", e.nome_cientifico, sizeof(e.nome_cientifico));
             ler_texto("Novo nome popular: ", e.nome_popular, sizeof(e.nome_popular));
-            ler_texto("Nova classe: ", e.classe, sizeof(e.classe));
-            ler_texto("Nova alimentacao (herbivoro/carnivoro/onivoro): ", e.tipo_alimentacao, sizeof(e.tipo_alimentacao));
+            escolher_opcao("Classe:", classes, 5, e.classe);
+            escolher_opcao("Alimentacao:", alimentacoes, 3, e.tipo_alimentacao);
 
             if (especie_atualizar(conn, &e)) printf("Especie atualizada!\n");
             else printf("Nenhuma especie encontrada (ou dados identicos).\n");
@@ -69,7 +97,7 @@ void menu_viveiros(MYSQL *conn) {
 
         if (opcao == 1) {
             Viveiro v;
-            ler_texto("Tipo do viveiro (naturalista/fechado/aquatico): ", v.tipo_viveiro, sizeof(v.tipo_viveiro));
+            escolher_opcao("Tipo:", viveiros, 3, v.tipo_viveiro);
             if (viveiro_inserir(conn, &v)) printf("Viveiro #%d cadastrado!\n", v.cod_viveiro);
         } else if (opcao == 2) {
             viveiro_listar(conn);
@@ -91,6 +119,80 @@ void menu_viveiros(MYSQL *conn) {
     }
 }
 
+void menu_animais(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+    const char *status_opcoes[] = {"vivo", "morto"};
+    const char *sexos[] = {"M", "F"};
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR ANIMAIS ===\n");
+        printf("1. Cadastrar animal\n");
+        printf("2. Listar animais\n");
+        printf("3. Atualizar animal\n");
+        printf("4. Remover animal\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Animal a;
+            ler_texto("ID do pet (6 caracteres): ", a.id_pet, sizeof(a.id_pet));
+            ler_texto("Nome do animal: ", a.nome_animal, sizeof(a.nome_animal));
+            ler_texto("Altura (cm): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &a.altura_cm);
+            ler_texto("Peso (kg): ", buf, sizeof(buf));
+            sscanf(buf, "%f", &a.peso_kg);
+            ler_texto("Data de nascimento (AAAA-MM-DD): ", a.data_nasc, sizeof(a.data_nasc));
+            ler_texto("Pais de origem: ", a.pais_origem, sizeof(a.pais_origem));
+            escolher_opcao("Status de vida:", status_opcoes, 2, a.status_vida);
+            escolher_opcao("Sexo:", sexos, 2, a.sexo);
+
+            printf("\n--- Especies disponiveis ---\n");
+            especie_listar(conn);
+            ler_texto("Nome cientifico da especie: ", a.id_especie, sizeof(a.id_especie));
+
+            printf("\n--- Viveiros disponiveis ---\n");
+            viveiro_listar(conn);
+            ler_texto("Codigo do viveiro: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &a.id_viveiro);
+
+            if (animal_inserir(conn, &a)) printf("Animal cadastrado!\n");
+        } else if (opcao == 2) {
+            animal_listar(conn);
+        } else if (opcao == 3) {
+            Animal a;
+            ler_texto("ID do pet a atualizar: ", a.id_pet, sizeof(a.id_pet));
+            ler_texto("Novo nome do animal: ", a.nome_animal, sizeof(a.nome_animal));
+            ler_texto("Nova altura (cm): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &a.altura_cm);
+            ler_texto("Novo peso (kg): ", buf, sizeof(buf));
+            sscanf(buf, "%f", &a.peso_kg);
+            ler_texto("Nova data de nascimento (AAAA-MM-DD): ", a.data_nasc, sizeof(a.data_nasc));
+            ler_texto("Novo pais de origem: ", a.pais_origem, sizeof(a.pais_origem));
+            escolher_opcao("Novo status de vida:", status_opcoes, 2, a.status_vida);
+            escolher_opcao("Novo sexo:", sexos, 2, a.sexo);
+
+            printf("\n--- Especies disponiveis ---\n");
+            especie_listar(conn);
+            ler_texto("Novo nome cientifico da especie: ", a.id_especie, sizeof(a.id_especie));
+
+            printf("\n--- Viveiros disponiveis ---\n");
+            viveiro_listar(conn);
+            ler_texto("Novo codigo do viveiro: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &a.id_viveiro);
+
+            if (animal_atualizar(conn, &a)) printf("Animal atualizado!\n");
+            else printf("Nenhum animal encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char id[7];
+            ler_texto("ID do pet a remover: ", id, sizeof(id));
+            if (animal_deletar(conn, id)) printf("Animal removido!\n");
+            else printf("Animal nao encontrado.\n");
+        }
+    }
+}
+
 int main(void) {
     MYSQL *conn = db_conectar();
     if (!conn) return 1;
@@ -102,12 +204,14 @@ int main(void) {
         printf("\n=== SISTEMA ZOO ===\n");
         printf("1. Gerenciar Especies\n");
         printf("2. Gerenciar Viveiros\n");
+        printf("3. Gerenciar Animais\n");
         printf("0. Sair\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
 
         if (opcao == 1) menu_especies(conn);
         else if (opcao == 2) menu_viveiros(conn);
+        else if (opcao == 3) menu_animais(conn);
     }
 
     db_desconectar(conn);

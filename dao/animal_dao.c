@@ -1,0 +1,215 @@
+#include "animal_dao.h"
+#include <stdio.h>
+#include <string.h>
+
+int animal_inserir(MYSQL *conn, const Animal *a) {
+    const char *sql =
+        "INSERT INTO animal (id_pet, nome_animal, altura_cm, peso_kg, data_nasc, "
+        "pais_origem, status_vida, sexo, id_especie, id_viveiro) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    MYSQL_STMT *stmt = mysql_stmt_init(conn);
+    if (!stmt) return 0;
+
+    if (mysql_stmt_prepare(stmt, sql, strlen(sql)) != 0) {
+        fprintf(stderr, "Erro prepare: %s\n", mysql_stmt_error(stmt));
+        mysql_stmt_close(stmt);
+        return 0;
+    }
+
+    MYSQL_BIND bind[10];
+    memset(bind, 0, sizeof(bind));
+
+    unsigned long len_id = strlen(a->id_pet);
+    unsigned long len_nome = strlen(a->nome_animal);
+    unsigned long len_nasc = strlen(a->data_nasc);
+    unsigned long len_pais = strlen(a->pais_origem);
+    unsigned long len_status = strlen(a->status_vida);
+    unsigned long len_sexo = strlen(a->sexo);
+    unsigned long len_esp = strlen(a->id_especie);
+
+    bind[0].buffer_type = MYSQL_TYPE_STRING;
+    bind[0].buffer = (char *)a->id_pet;
+    bind[0].length = &len_id;
+
+    bind[1].buffer_type = MYSQL_TYPE_STRING;
+    bind[1].buffer = (char *)a->nome_animal;
+    bind[1].length = &len_nome;
+
+    bind[2].buffer_type = MYSQL_TYPE_LONG;
+    bind[2].buffer = (char *)&a->altura_cm;
+
+    bind[3].buffer_type = MYSQL_TYPE_FLOAT;
+    bind[3].buffer = (char *)&a->peso_kg;
+
+    bind[4].buffer_type = MYSQL_TYPE_STRING;
+    bind[4].buffer = (char *)a->data_nasc;
+    bind[4].length = &len_nasc;
+
+    bind[5].buffer_type = MYSQL_TYPE_STRING;
+    bind[5].buffer = (char *)a->pais_origem;
+    bind[5].length = &len_pais;
+
+    bind[6].buffer_type = MYSQL_TYPE_STRING;
+    bind[6].buffer = (char *)a->status_vida;
+    bind[6].length = &len_status;
+
+    bind[7].buffer_type = MYSQL_TYPE_STRING;
+    bind[7].buffer = (char *)a->sexo;
+    bind[7].length = &len_sexo;
+
+    bind[8].buffer_type = MYSQL_TYPE_STRING;
+    bind[8].buffer = (char *)a->id_especie;
+    bind[8].length = &len_esp;
+
+    bind[9].buffer_type = MYSQL_TYPE_LONG;
+    bind[9].buffer = (char *)&a->id_viveiro;
+
+    if (mysql_stmt_bind_param(stmt, bind) != 0 || mysql_stmt_execute(stmt) != 0) {
+        fprintf(stderr, "Erro ao inserir animal: %s\n", mysql_stmt_error(stmt));
+        mysql_stmt_close(stmt);
+        return 0;
+    }
+
+    mysql_stmt_close(stmt);
+    return 1;
+}
+
+void animal_listar(MYSQL *conn) {
+    const char *sql =
+        "SELECT a.id_pet, a.nome_animal, e.nome_popular, v.cod_viveiro, "
+        "v.tipo_viveiro, a.sexo, a.status_vida "
+        "FROM animal a "
+        "INNER JOIN especie e ON a.id_especie = e.nome_cientifico "
+        "INNER JOIN viveiro v ON a.id_viveiro = v.cod_viveiro";
+
+    if (mysql_query(conn, sql) != 0) {
+        fprintf(stderr, "Erro ao listar animais: %s\n", mysql_error(conn));
+        return;
+    }
+
+    MYSQL_RES *res = mysql_store_result(conn);
+    if (!res) return;
+
+    printf("\n%-7s | %-18s | %-18s | %-16s | %-4s | %-6s\n",
+           "ID", "Animal", "Especie", "Viveiro", "Sexo", "Status");
+    printf("------------------------------------------------------------------------------------\n");
+
+    MYSQL_ROW row;
+    while ((row = mysql_fetch_row(res)) != NULL) {
+        printf("%-7s | %-18s | %-18s | #%s (%-11s) | %-4s | %-6s\n",
+               row[0] ? row[0] : "",
+               row[1] ? row[1] : "",
+               row[2] ? row[2] : "",
+               row[3] ? row[3] : "",
+               row[4] ? row[4] : "",
+               row[5] ? row[5] : "",
+               row[6] ? row[6] : "");
+    }
+
+    mysql_free_result(res);
+}
+
+int animal_atualizar(MYSQL *conn, const Animal *a) {
+    const char *sql =
+        "UPDATE animal SET nome_animal = ?, altura_cm = ?, peso_kg = ?, data_nasc = ?, "
+        "pais_origem = ?, status_vida = ?, sexo = ?, id_especie = ?, id_viveiro = ? "
+        "WHERE id_pet = ?";
+
+    MYSQL_STMT *stmt = mysql_stmt_init(conn);
+    if (!stmt) return 0;
+
+    if (mysql_stmt_prepare(stmt, sql, strlen(sql)) != 0) {
+        fprintf(stderr, "Erro prepare: %s\n", mysql_stmt_error(stmt));
+        mysql_stmt_close(stmt);
+        return 0;
+    }
+
+    MYSQL_BIND bind[10];
+    memset(bind, 0, sizeof(bind));
+
+    unsigned long len_nome = strlen(a->nome_animal);
+    unsigned long len_nasc = strlen(a->data_nasc);
+    unsigned long len_pais = strlen(a->pais_origem);
+    unsigned long len_status = strlen(a->status_vida);
+    unsigned long len_sexo = strlen(a->sexo);
+    unsigned long len_esp = strlen(a->id_especie);
+    unsigned long len_id = strlen(a->id_pet);
+
+    bind[0].buffer_type = MYSQL_TYPE_STRING;
+    bind[0].buffer = (char *)a->nome_animal;
+    bind[0].length = &len_nome;
+
+    bind[1].buffer_type = MYSQL_TYPE_LONG;
+    bind[1].buffer = (char *)&a->altura_cm;
+
+    bind[2].buffer_type = MYSQL_TYPE_FLOAT;
+    bind[2].buffer = (char *)&a->peso_kg;
+
+    bind[3].buffer_type = MYSQL_TYPE_STRING;
+    bind[3].buffer = (char *)a->data_nasc;
+    bind[3].length = &len_nasc;
+
+    bind[4].buffer_type = MYSQL_TYPE_STRING;
+    bind[4].buffer = (char *)a->pais_origem;
+    bind[4].length = &len_pais;
+
+    bind[5].buffer_type = MYSQL_TYPE_STRING;
+    bind[5].buffer = (char *)a->status_vida;
+    bind[5].length = &len_status;
+
+    bind[6].buffer_type = MYSQL_TYPE_STRING;
+    bind[6].buffer = (char *)a->sexo;
+    bind[6].length = &len_sexo;
+
+    bind[7].buffer_type = MYSQL_TYPE_STRING;
+    bind[7].buffer = (char *)a->id_especie;
+    bind[7].length = &len_esp;
+
+    bind[8].buffer_type = MYSQL_TYPE_LONG;
+    bind[8].buffer = (char *)&a->id_viveiro;
+
+    bind[9].buffer_type = MYSQL_TYPE_STRING;
+    bind[9].buffer = (char *)a->id_pet;
+    bind[9].length = &len_id;
+
+    if (mysql_stmt_bind_param(stmt, bind) != 0 || mysql_stmt_execute(stmt) != 0) {
+        fprintf(stderr, "Erro ao atualizar animal: %s\n", mysql_stmt_error(stmt));
+        mysql_stmt_close(stmt);
+        return 0;
+    }
+
+    my_ulonglong afetadas = mysql_stmt_affected_rows(stmt);
+    mysql_stmt_close(stmt);
+    return afetadas > 0;
+}
+
+int animal_deletar(MYSQL *conn, const char *id_pet) {
+    const char *sql = "DELETE FROM animal WHERE id_pet = ?";
+    MYSQL_STMT *stmt = mysql_stmt_init(conn);
+    if (!stmt) return 0;
+
+    if (mysql_stmt_prepare(stmt, sql, strlen(sql)) != 0) {
+        mysql_stmt_close(stmt);
+        return 0;
+    }
+
+    MYSQL_BIND bind[1];
+    memset(bind, 0, sizeof(bind));
+
+    unsigned long len_id = strlen(id_pet);
+
+    bind[0].buffer_type = MYSQL_TYPE_STRING;
+    bind[0].buffer = (char *)id_pet;
+    bind[0].length = &len_id;
+
+    if (mysql_stmt_bind_param(stmt, bind) != 0 || mysql_stmt_execute(stmt) != 0) {
+        fprintf(stderr, "Erro ao deletar animal: %s\n", mysql_stmt_error(stmt));
+        mysql_stmt_close(stmt);
+        return 0;
+    }
+
+    my_ulonglong afetadas = mysql_stmt_affected_rows(stmt);
+    mysql_stmt_close(stmt);
+    return afetadas > 0;
+}
