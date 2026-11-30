@@ -43,7 +43,8 @@ create table alimentacao
 create table visitante
 	(cpf_v char(11) primary key not null,
     nome varchar(60) not null,
-    data_nasc date not null
+    data_nasc date not null,
+	eh_estudante boolean not null default false
     );
 
 create table manutencao
