@@ -8,6 +8,8 @@
 #include "dao/alimentacao_dao.h"
 #include "dao/animal_come_alimento.h"
 #include "dao/departamento_dao.h"
+#include "dao/funcionario_dao.h"
+#include "dao/veterinario_dao.h"
 
 void ler_texto(const char *prompt, char *dest, int tam) {
     printf("%s", prompt);
@@ -394,6 +396,124 @@ void menu_departamentos(MYSQL *conn) {
     }
 }
 
+void menu_funcionarios(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR FUNCIONARIOS ===\n");
+        printf("1. Cadastrar funcionario\n");
+        printf("2. Listar funcionarios\n");
+        printf("3. Atualizar funcionario\n");
+        printf("4. Remover funcionario\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Funcionario f;
+            ler_texto("CPF (11 digitos): ", f.cpf_f, sizeof(f.cpf_f));
+            ler_texto("Nome: ", f.nome, sizeof(f.nome));
+            ler_texto("Cargo: ", f.cargo, sizeof(f.cargo));
+            ler_texto("Data de nascimento (AAAA-MM-DD): ", f.data_nasc, sizeof(f.data_nasc));
+            ler_texto("Cidade: ", f.cidade, sizeof(f.cidade));
+            ler_texto("Bairro: ", f.bairro, sizeof(f.bairro));
+            ler_texto("Estado (UF): ", f.estado, sizeof(f.estado));
+            ler_texto("Numero/Endereco: ", f.numero_casa, sizeof(f.numero_casa));
+            ler_texto("Email: ", f.email, sizeof(f.email));
+            ler_texto("Data de contratacao (AAAA-MM-DD): ", f.data_contratacao, sizeof(f.data_contratacao));
+            ler_texto("Salario atual: ", buf, sizeof(buf));
+            sscanf(buf, "%f", &f.salario_atual);
+            escolher_opcao("Sexo:", sexos, 2, f.sexo);
+
+            printf("\n--- Departamentos disponiveis ---\n");
+            departamento_listar(conn);
+            ler_texto("Codigo do departamento: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &f.id_dep);
+
+            if (funcionario_inserir(conn, &f)) printf("Funcionario cadastrado!\n");
+        } else if (opcao == 2) {
+            funcionario_listar(conn);
+        } else if (opcao == 3) {
+            Funcionario f;
+            funcionario_listar(conn);
+            ler_texto("CPF do funcionario a atualizar: ", f.cpf_f, sizeof(f.cpf_f));
+            ler_texto("Novo nome: ", f.nome, sizeof(f.nome));
+            ler_texto("Novo cargo: ", f.cargo, sizeof(f.cargo));
+            ler_texto("Nova data de nascimento (AAAA-MM-DD): ", f.data_nasc, sizeof(f.data_nasc));
+            ler_texto("Nova cidade: ", f.cidade, sizeof(f.cidade));
+            ler_texto("Novo bairro: ", f.bairro, sizeof(f.bairro));
+            ler_texto("Novo estado (UF): ", f.estado, sizeof(f.estado));
+            ler_texto("Novo numero/endereco: ", f.numero_casa, sizeof(f.numero_casa));
+            ler_texto("Novo email: ", f.email, sizeof(f.email));
+            ler_texto("Nova data de contratacao (AAAA-MM-DD): ", f.data_contratacao, sizeof(f.data_contratacao));
+            ler_texto("Novo salario atual: ", buf, sizeof(buf));
+            sscanf(buf, "%f", &f.salario_atual);
+            escolher_opcao("Novo sexo:", sexos, 2, f.sexo);
+
+            printf("\n--- Departamentos disponiveis ---\n");
+            departamento_listar(conn);
+            ler_texto("Novo codigo do departamento: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &f.id_dep);
+
+            if (funcionario_atualizar(conn, &f)) printf("Funcionario atualizado!\n");
+            else printf("Nenhum funcionario encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char cpf[12];
+            funcionario_listar(conn);
+            ler_texto("CPF do funcionario a remover: ", cpf, sizeof(cpf));
+            if (funcionario_deletar(conn, cpf)) printf("Funcionario removido!\n");
+            else printf("Funcionario nao encontrado.\n");
+        }
+    }
+}
+
+void menu_veterinarios(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR VETERINARIOS ===\n");
+        printf("1. Cadastrar veterinario\n");
+        printf("2. Listar veterinarios\n");
+        printf("3. Atualizar veterinario\n");
+        printf("4. Remover veterinario\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Veterinario v;
+            printf("\n--- Funcionarios disponiveis ---\n");
+            funcionario_listar(conn);
+            ler_texto("CPF do funcionario: ", v.cpf_f, sizeof(v.cpf_f));
+            ler_texto("RQE: ", v.rqe, sizeof(v.rqe));
+            ler_texto("Ano de formacao: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &v.ano_formacao);
+
+            if (veterinario_inserir(conn, &v)) printf("Veterinario cadastrado!\n");
+        } else if (opcao == 2) {
+            veterinario_listar(conn);
+        } else if (opcao == 3) {
+            Veterinario v;
+            veterinario_listar(conn);
+            ler_texto("CPF do veterinario a atualizar: ", v.cpf_f, sizeof(v.cpf_f));
+            ler_texto("Novo RQE: ", v.rqe, sizeof(v.rqe));
+            ler_texto("Novo ano de formacao: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &v.ano_formacao);
+
+            if (veterinario_atualizar(conn, &v)) printf("Veterinario atualizado!\n");
+            else printf("Nenhum veterinario encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char cpf[12];
+            veterinario_listar(conn);
+            ler_texto("CPF do veterinario a remover: ", cpf, sizeof(cpf));
+            if (veterinario_deletar(conn, cpf)) printf("Veterinario removido!\n");
+            else printf("Veterinario nao encontrado.\n");
+        }
+    }
+}
+
 int main(void) {
     MYSQL *conn = db_conectar();
     if (!conn) return 1;
@@ -410,6 +530,7 @@ int main(void) {
         printf("5. Gerenciar Alimentacao\n");
         printf("6. Gerenciar Dieta (Animal COME Alimento)\n");
         printf("7. Gerenciar Departamentos\n");
+        printf("8. Gerenciar Funcionarios\n");
         printf("0. Sair\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
@@ -421,6 +542,8 @@ int main(void) {
         else if (opcao == 5) menu_alimentacao(conn);
         else if (opcao == 6) menu_come(conn);
         else if (opcao == 7) menu_departamentos(conn);
+        else if (opcao == 8) menu_funcionarios(conn);
+        else if (opcao == 9) menu_veterinarios(conn);
     }
 
     db_desconectar(conn);
