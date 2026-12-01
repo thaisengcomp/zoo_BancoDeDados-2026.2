@@ -20,5 +20,7 @@ int animal_inserir(MYSQL *conn, const Animal *a);
 void animal_listar(MYSQL *conn);
 int animal_atualizar(MYSQL *conn, const Animal *a);
 int animal_deletar(MYSQL *conn, const char *id_pet);
+int animal_salvar_foto(MYSQL *conn, const char *id_pet, const char *caminho_arquivo);
+int animal_exportar_foto(MYSQL *conn, const char *id_pet, const char *caminho_destino);
 
 #endif
