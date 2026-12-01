@@ -10,6 +10,8 @@
 #include "dao/departamento_dao.h"
 #include "dao/funcionario_dao.h"
 #include "dao/veterinario_dao.h"
+#include "dao/vet_atende_pet_dao.h"
+#include "dao/func_faz_manut_dao.h"
 
 void ler_texto(const char *prompt, char *dest, int tam) {
     printf("%s", prompt);
@@ -513,6 +515,127 @@ void menu_veterinarios(MYSQL *conn) {
     }
 }
 
+void menu_atende(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR ATENDIMENTOS (ATENDE) ===\n");
+        printf("1. Cadastrar atendimento\n");
+        printf("2. Listar atendimentos\n");
+        printf("3. Atualizar veterinario do atendimento\n");
+        printf("4. Remover atendimento\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Atende at;
+            printf("\n--- Animais disponiveis ---\n");
+            animal_listar(conn);
+            ler_texto("ID do pet: ", at.id_pet, sizeof(at.id_pet));
+
+            printf("\n--- Veterinarios disponiveis ---\n");
+            veterinario_listar(conn);
+            ler_texto("CPF do veterinario: ", at.cpf_f, sizeof(at.cpf_f));
+
+            if (atende_inserir(conn, &at)) printf("Atendimento cadastrado!\n");
+        } else if (opcao == 2) {
+            atende_listar(conn);
+        } else if (opcao == 3) {
+            Atende antigo;
+            char novo_cpf[12];
+
+            atende_listar(conn);
+            ler_texto("ID do pet: ", antigo.id_pet, sizeof(antigo.id_pet));
+            ler_texto("CPF do veterinario atual: ", antigo.cpf_f, sizeof(antigo.cpf_f));
+
+            printf("\n--- Veterinarios disponiveis ---\n");
+            veterinario_listar(conn);
+            ler_texto("Novo CPF do veterinario: ", novo_cpf, sizeof(novo_cpf));
+
+            if (atende_atualizar(conn, &antigo, novo_cpf)) printf("Atendimento atualizado!\n");
+            else printf("Nenhum atendimento encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char id_pet[7];
+            char cpf_f[12];
+
+            atende_listar(conn);
+            ler_texto("ID do pet: ", id_pet, sizeof(id_pet));
+            ler_texto("CPF do veterinario: ", cpf_f, sizeof(cpf_f));
+
+            if (atende_deletar(conn, id_pet, cpf_f)) printf("Atendimento removido!\n");
+            else printf("Atendimento nao encontrado.\n");
+        }
+    }
+}
+
+void menu_faz(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR MANUTENCOES REALIZADAS (FAZ) ===\n");
+        printf("1. Cadastrar funcionario em manutencao\n");
+        printf("2. Listar manutencoes realizadas\n");
+        printf("3. Atualizar funcionario da manutencao\n");
+        printf("4. Remover registro\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Faz fz;
+            printf("\n--- Funcionarios disponiveis ---\n");
+            funcionario_listar(conn);
+            ler_texto("CPF do funcionario: ", fz.cpf_f, sizeof(fz.cpf_f));
+
+            printf("\n--- Manutencoes disponiveis ---\n");
+            manutencao_listar(conn);
+            ler_texto("Data e hora (AAAA-MM-DD HH:MM:SS): ", fz.data_hora_manutencao, sizeof(fz.data_hora_manutencao));
+            ler_texto("Codigo do viveiro: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &fz.cod_viveiro);
+            ler_texto("Codigo da manutencao (1 - limpeza | 2 - conserto): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &fz.cod_manutencao);
+
+            if (faz_inserir(conn, &fz)) printf("Registro cadastrado!\n");
+        } else if (opcao == 2) {
+            faz_listar(conn);
+        } else if (opcao == 3) {
+            Faz antigo;
+            char novo_cpf[12];
+
+            faz_listar(conn);
+            ler_texto("CPF do funcionario atual: ", antigo.cpf_f, sizeof(antigo.cpf_f));
+            ler_texto("Data e hora (AAAA-MM-DD HH:MM:SS): ", antigo.data_hora_manutencao, sizeof(antigo.data_hora_manutencao));
+            ler_texto("Codigo do viveiro: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &antigo.cod_viveiro);
+            ler_texto("Codigo da manutencao (1 - limpeza | 2 - conserto): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &antigo.cod_manutencao);
+
+            printf("\n--- Funcionarios disponiveis ---\n");
+            funcionario_listar(conn);
+            ler_texto("Novo CPF do funcionario: ", novo_cpf, sizeof(novo_cpf));
+
+            if (faz_atualizar(conn, &antigo, novo_cpf)) printf("Registro atualizado!\n");
+            else printf("Nenhum registro encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            Faz fz;
+
+            faz_listar(conn);
+            ler_texto("CPF do funcionario: ", fz.cpf_f, sizeof(fz.cpf_f));
+            ler_texto("Data e hora (AAAA-MM-DD HH:MM:SS): ", fz.data_hora_manutencao, sizeof(fz.data_hora_manutencao));
+            ler_texto("Codigo do viveiro: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &fz.cod_viveiro);
+            ler_texto("Codigo da manutencao (1 - limpeza | 2 - conserto): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &fz.cod_manutencao);
+
+            if (faz_deletar(conn, &fz)) printf("Registro removido!\n");
+            else printf("Registro nao encontrado.\n");
+        }
+    }
+}
+
 int main(void) {
     MYSQL *conn = db_conectar();
     if (!conn) return 1;
@@ -530,6 +653,9 @@ int main(void) {
         printf("6. Gerenciar Dieta (Animal COME Alimento)\n");
         printf("7. Gerenciar Departamentos\n");
         printf("8. Gerenciar Funcionarios\n");
+        printf("9. Gerenciar Veterinarios\n");
+        printf("10. Gerenciar Atendimento a Animais\n");
+        printf("11. Gerenciar Manutencoes Realizadas\n");
         printf("0. Sair\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
@@ -543,6 +669,8 @@ int main(void) {
         else if (opcao == 7) menu_departamentos(conn);
         else if (opcao == 8) menu_funcionarios(conn);
         else if (opcao == 9) menu_veterinarios(conn);
+        else if (opcao == 10) menu_atende(conn);
+        else if (opcao == 11) menu_faz(conn);
     }
 
     db_desconectar(conn);
