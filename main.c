@@ -6,7 +6,7 @@
 #include "dao/animal_dao.h"
 #include "dao/manutencao_dao.h"
 #include "dao/alimentacao_dao.h"
-#include "dao/animal_come_alimento.h"
+#include "dao/animal_come_alimento_dao.h"
 #include "dao/departamento_dao.h"
 #include "dao/funcionario_dao.h"
 #include "dao/veterinario_dao.h"
