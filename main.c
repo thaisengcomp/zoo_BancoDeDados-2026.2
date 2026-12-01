@@ -4,6 +4,7 @@
 #include "dao/especie_dao.h"
 #include "dao/viveiro_dao.h"
 #include "dao/animal_dao.h"
+#include "dao/manutencao_dao.h"
 
 void ler_texto(const char *prompt, char *dest, int tam) {
     printf("%s", prompt);
@@ -38,6 +39,7 @@ const char *alimentacoes[] = {"herbivoro", "carnivoro", "onivoro"};
 const char *viveiros[] = {"naturalista", "fechado", "aquatico"};
 const char *status_opcoes[] = {"vivo", "morto"};
 const char *sexos[] = {"M", "F"};
+const char *tipos_manutencao[] = {"limpeza", "conserto"};
 
 void menu_especies(MYSQL *conn) {
     int opcao = -1;
@@ -192,6 +194,68 @@ void menu_animais(MYSQL *conn) {
     }
 }
 
+void menu_manutencoes(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR MANUTENCOES ===\n");
+        printf("1. Cadastrar manutencao\n");
+        printf("2. Listar manutencoes\n");
+        printf("3. Atualizar manutencao\n");
+        printf("4. Remover manutencao\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Manutencao m;
+            ler_texto("Data e hora (AAAA-MM-DD HH:MM:SS): ", m.data_hora_manutencao, sizeof(m.data_hora_manutencao));
+
+            printf("\n--- Viveiros disponiveis ---\n");
+            viveiro_listar(conn);
+            ler_texto("Codigo do viveiro: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &m.cod_viveiro);
+
+            ler_texto("Codigo da manutencao (1 - limpeza | 2 - conserto): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &m.cod_manutencao);
+
+            if (manutencao_inserir(conn, &m)) printf("Manutencao cadastrada!\n");
+        } else if (opcao == 2) {
+            manutencao_listar(conn);
+        } else if (opcao == 3) {
+            Manutencao m;
+            int novo_cod;
+
+            manutencao_listar(conn);
+            ler_texto("Data e hora da manutencao (AAAA-MM-DD HH:MM:SS): ", m.data_hora_manutencao, sizeof(m.data_hora_manutencao));
+            ler_texto("Codigo do viveiro: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &m.cod_viveiro);
+            ler_texto("Codigo atual da manutencao (1 - limpeza | 2 - conserto): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &m.cod_manutencao);
+
+            ler_texto("Novo codigo da manutencao (1 - limpeza | 2 - conserto): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &novo_cod);
+
+            if (manutencao_atualizar(conn, &m, novo_cod)) printf("Manutencao atualizada!\n");
+            else printf("Nenhuma manutencao encontrada (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char data_hora[20];
+            int cod_viveiro, cod_manutencao;
+
+            manutencao_listar(conn);
+            ler_texto("Data e hora a remover (AAAA-MM-DD HH:MM:SS): ", data_hora, sizeof(data_hora));
+            ler_texto("Codigo do viveiro: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &cod_viveiro);
+            ler_texto("Codigo da manutencao (1 - limpeza | 2 - conserto): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &cod_manutencao);
+
+            if (manutencao_deletar(conn, data_hora, cod_viveiro, cod_manutencao)) printf("Manutencao removida!\n");
+            else printf("Manutencao nao encontrada.\n");
+        }
+    }
+}
+
 int main(void) {
     MYSQL *conn = db_conectar();
     if (!conn) return 1;
@@ -204,6 +268,7 @@ int main(void) {
         printf("1. Gerenciar Especies\n");
         printf("2. Gerenciar Viveiros\n");
         printf("3. Gerenciar Animais\n");
+        printf("4. Gerenciar Manutencoes\n");
         printf("0. Sair\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
@@ -211,6 +276,7 @@ int main(void) {
         if (opcao == 1) menu_especies(conn);
         else if (opcao == 2) menu_viveiros(conn);
         else if (opcao == 3) menu_animais(conn);
+        else if (opcao == 4) menu_manutencoes(conn);
     }
 
     db_desconectar(conn);
