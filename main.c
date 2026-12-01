@@ -201,6 +201,8 @@ void menu_animais(MYSQL *conn) {
             else printf("Nenhum animal encontrado (ou dados identicos).\n");
         } else if (opcao == 4) {
             char id[7];
+            printf("\n--- Especies disponiveis ---\n");
+            especie_listar(conn);
             ler_texto("ID do pet a remover: ", id, sizeof(id));
             if (animal_deletar(conn, id)) printf("Animal removido!\n");
             else printf("Animal nao encontrado.\n");
@@ -704,6 +706,8 @@ void menu_visitantes(MYSQL *conn) {
 void menu_ingressos(MYSQL *conn) {
     int opcao = -1;
     char buf[32];
+    const char *tipos_ingresso[] = {"inteira", "meia", "gratuita"};
+    const char *formas_pagamento[] = {"pix", "dinheiro", "credito", "debito"};
 
     while (opcao != 0) {
         printf("\n=== GERENCIAR INGRESSOS ===\n");
@@ -717,9 +721,10 @@ void menu_ingressos(MYSQL *conn) {
 
         if (opcao == 1) {
             Ingresso ing;
-            ler_texto("Tipo do ingresso (ex: inteira, meia): ", ing.tipo_ingresso, sizeof(ing.tipo_ingresso));
+            ler_texto("Codigo do ingresso (15 caracteres, ex: ING000000000016): ", ing.cod_ingresso, sizeof(ing.cod_ingresso));
+            escolher_opcao("Tipo do ingresso:", tipos_ingresso, 3, ing.tipo_ingresso);
             ler_texto("Data e hora (AAAA-MM-DD HH:MM:SS): ", ing.data_hora, sizeof(ing.data_hora));
-            ler_texto("Forma de pagamento (ex: pix, cartao, dinheiro): ", ing.forma_pagamento, sizeof(ing.forma_pagamento));
+            escolher_opcao("Forma de pagamento:", formas_pagamento, 4, ing.forma_pagamento);
 
             printf("\n--- Visitantes disponiveis ---\n");
             visitante_listar(conn);
@@ -729,17 +734,16 @@ void menu_ingressos(MYSQL *conn) {
             funcionario_listar(conn);
             ler_texto("CPF do funcionario vendedor: ", ing.cpf_f, sizeof(ing.cpf_f));
 
-            if (ingresso_inserir(conn, &ing)) printf("Ingresso #%d cadastrado!\n", ing.cod_ingresso);
+            if (ingresso_inserir(conn, &ing)) printf("Ingresso %s cadastrado!\n", ing.cod_ingresso);
         } else if (opcao == 2) {
             ingresso_listar(conn);
         } else if (opcao == 3) {
             Ingresso ing;
             ingresso_listar(conn);
-            ler_texto("Codigo do ingresso a atualizar: ", buf, sizeof(buf));
-            sscanf(buf, "%d", &ing.cod_ingresso);
-            ler_texto("Novo tipo do ingresso: ", ing.tipo_ingresso, sizeof(ing.tipo_ingresso));
+            ler_texto("Codigo do ingresso a atualizar: ", ing.cod_ingresso, sizeof(ing.cod_ingresso));
+            escolher_opcao("Novo tipo do ingresso:", tipos_ingresso, 3, ing.tipo_ingresso);
             ler_texto("Nova data e hora (AAAA-MM-DD HH:MM:SS): ", ing.data_hora, sizeof(ing.data_hora));
-            ler_texto("Nova forma de pagamento: ", ing.forma_pagamento, sizeof(ing.forma_pagamento));
+            escolher_opcao("Nova forma de pagamento:", formas_pagamento, 4, ing.forma_pagamento);
 
             printf("\n--- Visitantes disponiveis ---\n");
             visitante_listar(conn);
@@ -752,10 +756,9 @@ void menu_ingressos(MYSQL *conn) {
             if (ingresso_atualizar(conn, &ing)) printf("Ingresso atualizado!\n");
             else printf("Nenhum ingresso encontrado (ou dados identicos).\n");
         } else if (opcao == 4) {
-            int cod;
+            char cod[16];
             ingresso_listar(conn);
-            ler_texto("Codigo do ingresso a remover: ", buf, sizeof(buf));
-            sscanf(buf, "%d", &cod);
+            ler_texto("Codigo do ingresso a remover: ", cod, sizeof(cod));
             if (ingresso_deletar(conn, cod)) printf("Ingresso removido!\n");
             else printf("Ingresso nao encontrado.\n");
         }
