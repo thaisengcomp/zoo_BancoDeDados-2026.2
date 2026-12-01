@@ -6,6 +6,7 @@
 #include "dao/animal_dao.h"
 #include "dao/manutencao_dao.h"
 #include "dao/alimentacao_dao.h"
+#include "dao/animal_come_alimento.h"
 
 void ler_texto(const char *prompt, char *dest, int tam) {
     printf("%s", prompt);
@@ -299,6 +300,62 @@ void menu_alimentacao(MYSQL *conn) {
     }
 }
 
+
+void menu_come(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR DIETA (COME) ===\n");
+        printf("1. Cadastrar alimento na dieta\n");
+        printf("2. Listar dietas\n");
+        printf("3. Atualizar alimento na dieta\n");
+        printf("4. Remover alimento da dieta\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Come cm;
+            printf("\n--- Animais disponiveis ---\n");
+            animal_listar(conn);
+            ler_texto("ID do pet: ", cm.id_pet, sizeof(cm.id_pet));
+
+            printf("\n--- Alimentos disponiveis ---\n");
+            alimento_listar(conn);
+            ler_texto("Nome do alimento: ", cm.nome_alimento, sizeof(cm.nome_alimento));
+
+            if (come_inserir(conn, &cm)) printf("Relacionamento cadastrado!\n");
+        } else if (opcao == 2) {
+            come_listar(conn);
+        } else if (opcao == 3) {
+            Come antigo;
+            char novo_alimento[51];
+
+            come_listar(conn);
+            ler_texto("ID do pet: ", antigo.id_pet, sizeof(antigo.id_pet));
+            ler_texto("Nome do alimento atual: ", antigo.nome_alimento, sizeof(antigo.nome_alimento));
+
+            printf("\n--- Alimentos disponiveis ---\n");
+            alimento_listar(conn);
+            ler_texto("Novo nome do alimento: ", novo_alimento, sizeof(novo_alimento));
+
+            if (come_atualizar(conn, &antigo, novo_alimento)) printf("Dieta atualizada!\n");
+            else printf("Nenhum registro encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char id_pet[7];
+            char nome_alimento[51];
+
+            come_listar(conn);
+            ler_texto("ID do pet: ", id_pet, sizeof(id_pet));
+            ler_texto("Nome do alimento a remover: ", nome_alimento, sizeof(nome_alimento));
+
+            if (come_deletar(conn, nome_alimento, id_pet)) printf("Registro removido!\n");
+            else printf("Registro nao encontrado.\n");
+        }
+    }
+}
+
 int main(void) {
     MYSQL *conn = db_conectar();
     if (!conn) return 1;
@@ -313,6 +370,7 @@ int main(void) {
         printf("3. Gerenciar Animais\n");
         printf("4. Gerenciar Manutencoes\n");
         printf("5. Gerenciar Alimentacao\n");
+        printf("6. Gerenciar Dieta (Animal COME Alimento)\n");
         printf("0. Sair\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
@@ -322,6 +380,7 @@ int main(void) {
         else if (opcao == 3) menu_animais(conn);
         else if (opcao == 4) menu_manutencoes(conn);
         else if (opcao == 5) menu_alimentacao(conn);
+        else if (opcao == 6) menu_come(conn);
     }
 
     db_desconectar(conn);
