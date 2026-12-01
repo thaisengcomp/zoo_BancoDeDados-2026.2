@@ -57,12 +57,12 @@ void especie_listar(MYSQL *conn) {
     MYSQL_RES *res = mysql_store_result(conn);
     if (!res) return;
 
-    printf("\n%-25s | %-20s | %-12s | %-12s\n", "Nome Cientifico", "Nome Popular", "Classe", "Alimentacao");
+    printf("\n%-30s | %-32s | %-12s | %-12s\n", "Nome Cientifico", "Nome Popular", "Classe", "Alimentacao");
     printf("----------------------------------------------------------------------------\n");
 
     MYSQL_ROW row;
     while ((row = mysql_fetch_row(res)) != NULL) {
-        printf("%-25s | %-20s | %-12s | %-12s\n",
+        printf("%-30s | %-32s | %-12s | %-12s\n",
                row[0] ? row[0] : "",
                row[1] ? row[1] : "",
                row[2] ? row[2] : "NULL",
