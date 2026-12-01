@@ -16,4 +16,5 @@ Desenvolvido por [Danilo Alves](https://github.com/alvesribeirodan) e [Thaís Ro
    
 # Para executar o programa (considerando que já exista o SGBD logado com zoo_user e 11223344)
 gcc main.c config/db.c dao/*.c -o zoo_app -lmysqlclient
+
 ./zoo_app
