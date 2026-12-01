@@ -3,7 +3,7 @@
 #include <string.h>
 
 int atende_inserir(MYSQL *conn, const Atende *at) {
-    const char *sql = "INSERT INTO atende (id_pet, cpf_f) VALUES (?, ?)";
+    const char *sql = "INSERT INTO atende (id_pet, id_func) VALUES (?, ?)";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -37,13 +37,12 @@ int atende_inserir(MYSQL *conn, const Atende *at) {
     return 1;
 }
 
-//aqui o inner join funciona entre o relacionamento atende, animal e funcionario, pq a pk (fk) de veterinario eh o cpf_f da tabela funcionario
 void atende_listar(MYSQL *conn) {
     const char *sql =
-        "SELECT at.id_pet, a.nome_animal, at.cpf_f, f.nome "
+        "SELECT at.id_pet, a.nome_animal, at.id_func, f.nome "
         "FROM atende at "
         "INNER JOIN animal a ON at.id_pet = a.id_pet "
-        "INNER JOIN funcionario f ON at.cpf_f = f.cpf_f "
+        "INNER JOIN funcionario f ON at.id_func = f.cpf_f "
         "ORDER BY a.nome_animal";
 
     if (mysql_query(conn, sql) != 0) {
@@ -71,8 +70,8 @@ void atende_listar(MYSQL *conn) {
 
 int atende_atualizar(MYSQL *conn, const Atende *antigo, const char *novo_cpf_f) {
     const char *sql =
-        "UPDATE atende SET cpf_f = ? "
-        "WHERE id_pet = ? AND cpf_f = ?";
+        "UPDATE atende SET id_func = ? "
+        "WHERE id_pet = ? AND id_func = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
@@ -114,7 +113,7 @@ int atende_atualizar(MYSQL *conn, const Atende *antigo, const char *novo_cpf_f) 
 }
 
 int atende_deletar(MYSQL *conn, const char *id_pet, const char *cpf_f) {
-    const char *sql = "DELETE FROM atende WHERE id_pet = ? AND cpf_f = ?";
+    const char *sql = "DELETE FROM atende WHERE id_pet = ? AND id_func = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
