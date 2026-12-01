@@ -488,8 +488,7 @@ void menu_veterinarios(MYSQL *conn) {
             funcionario_listar(conn);
             ler_texto("CPF do funcionario: ", v.cpf_f, sizeof(v.cpf_f));
             ler_texto("RQE: ", v.rqe, sizeof(v.rqe));
-            ler_texto("Ano de formacao: ", buf, sizeof(buf));
-            sscanf(buf, "%d", &v.ano_formacao);
+            ler_texto("Ano de formacao: ", v.ano_formacao, sizeof(v.ano_formacao));
 
             if (veterinario_inserir(conn, &v)) printf("Veterinario cadastrado!\n");
         } else if (opcao == 2) {

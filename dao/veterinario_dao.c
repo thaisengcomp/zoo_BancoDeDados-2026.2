@@ -18,7 +18,7 @@ int veterinario_inserir(MYSQL *conn, const Veterinario *v) {
 
     unsigned long len_cpf = strlen(v->cpf_f);
     unsigned long len_rqe = strlen(v->rqe);
-
+    unsigned long len_ano_formacao = sizeof(v->ano_formacao);
     bind[0].buffer_type = MYSQL_TYPE_STRING;
     bind[0].buffer = (char *)v->cpf_f;
     bind[0].length = &len_cpf;
@@ -27,8 +27,9 @@ int veterinario_inserir(MYSQL *conn, const Veterinario *v) {
     bind[1].buffer = (char *)v->rqe;
     bind[1].length = &len_rqe;
 
-    bind[2].buffer_type = MYSQL_TYPE_LONG;
+    bind[2].buffer_type = MYSQL_TYPE_STRING;
     bind[2].buffer = (char *)&v->ano_formacao;
+    bind[2].length = &len_ano_formacao;
 
     if (mysql_stmt_bind_param(stmt, bind) != 0 || mysql_stmt_execute(stmt) != 0) {
         fprintf(stderr, "Erro ao inserir veterinario: %s\n", mysql_stmt_error(stmt));
@@ -86,13 +87,16 @@ int veterinario_atualizar(MYSQL *conn, const Veterinario *v) {
 
     unsigned long len_rqe = strlen(v->rqe);
     unsigned long len_cpf = strlen(v->cpf_f);
+    unsigned long len_ano_formacao = sizeof(v->ano_formacao);
 
     bind[0].buffer_type = MYSQL_TYPE_STRING;
     bind[0].buffer = (char *)v->rqe;
     bind[0].length = &len_rqe;
 
-    bind[1].buffer_type = MYSQL_TYPE_LONG;
+    bind[1].buffer_type = MYSQL_TYPE_STRING;
     bind[1].buffer = (char *)&v->ano_formacao;
+    bind[1].length = &len_ano_formacao;
+
 
     bind[2].buffer_type = MYSQL_TYPE_STRING;
     bind[2].buffer = (char *)v->cpf_f;
