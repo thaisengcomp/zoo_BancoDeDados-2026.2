@@ -4,7 +4,7 @@
 
 int visitante_inserir(MYSQL *conn, const Visitante *vis) {
     const char *sql =
-        "INSERT INTO visitante (cpf_v, nome, data_nasc, condicao_estudante) "
+        "INSERT INTO visitante (cpf_v, nome, data_nasc, eh_estudante) "
         "VALUES (?, ?, ?, ?)";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
@@ -49,7 +49,7 @@ int visitante_inserir(MYSQL *conn, const Visitante *vis) {
 }
 
 void visitante_listar(MYSQL *conn) {
-    const char *sql = "SELECT cpf_v, nome, data_nasc, condicao_estudante FROM visitante ORDER BY nome";
+    const char *sql = "SELECT cpf_v, nome, data_nasc, eh_estudante FROM visitante ORDER BY nome";
     if (mysql_query(conn, sql) != 0) {
         fprintf(stderr, "Erro ao listar visitantes: %s\n", mysql_error(conn));
         return;
@@ -76,7 +76,7 @@ void visitante_listar(MYSQL *conn) {
 
 int visitante_atualizar(MYSQL *conn, const Visitante *vis) {
     const char *sql =
-        "UPDATE visitante SET nome = ?, data_nasc = ?, condicao_estudante = ? "
+        "UPDATE visitante SET nome = ?, data_nasc = ?, eh_estudante = ? "
         "WHERE cpf_v = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);

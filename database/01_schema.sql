@@ -135,5 +135,5 @@ create table atende
 	primary key (id_func, id_pet)
     );
 
-    alter table animal add column foto mediumblob;     -- ensinado pelo gemini, pq eu nao fazia ideia de que era possivel fazer isso
-    alter table animal change column foto foto_animal mediumblob;  -- renomeando a coluna para ficar mais intuitivo
+    -- alter table animal add column foto mediumblob;     -- ensinado pelo gemini, pq eu nao fazia ideia de que era possivel fazer isso
+    -- alter table animal change column foto foto_animal mediumblob;  -- renomeando a coluna para ficar mais intuitivo
