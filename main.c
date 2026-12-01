@@ -5,6 +5,7 @@
 #include "dao/viveiro_dao.h"
 #include "dao/animal_dao.h"
 #include "dao/manutencao_dao.h"
+#include "dao/alimentacao_dao.h"
 
 void ler_texto(const char *prompt, char *dest, int tam) {
     printf("%s", prompt);
@@ -40,6 +41,8 @@ const char *viveiros[] = {"naturalista", "fechado", "aquatico"};
 const char *status_opcoes[] = {"vivo", "morto"};
 const char *sexos[] = {"M", "F"};
 const char *tipos_manutencao[] = {"limpeza", "conserto"};
+const char *tipos_alimento[] = {"planta", "grao", "carne", "viva"};
+
 
 void menu_especies(MYSQL *conn) {
     int opcao = -1;
@@ -256,6 +259,46 @@ void menu_manutencoes(MYSQL *conn) {
     }
 }
 
+void menu_alimentacao(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR ALIMENTACAO ===\n");
+        printf("1. Cadastrar alimento\n");
+        printf("2. Listar alimentos\n");
+        printf("3. Atualizar alimento\n");
+        printf("4. Remover alimento\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Alimento al;
+            ler_texto("Nome do alimento: ", al.nome_alimento, sizeof(al.nome_alimento));
+            ler_texto("Fornecedor: ", al.fornecedor, sizeof(al.fornecedor));
+            escolher_opcao("Tipo de alimento:", tipos_alimento, 4, al.tipo_alimento);
+
+            if (alimento_inserir(conn, &al)) printf("Alimento cadastrado!\n");
+        } else if (opcao == 2) {
+            alimento_listar(conn);
+        } else if (opcao == 3) {
+            Alimento al;
+            ler_texto("Nome do alimento a atualizar: ", al.nome_alimento, sizeof(al.nome_alimento));
+            ler_texto("Novo fornecedor: ", al.fornecedor, sizeof(al.fornecedor));
+            escolher_opcao("Novo tipo de alimento:", tipos_alimento, 4, al.tipo_alimento);
+
+            if (alimento_atualizar(conn, &al)) printf("Alimento atualizado!\n");
+            else printf("Nenhum alimento encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char nome[51];
+            ler_texto("Nome do alimento a remover: ", nome, sizeof(nome));
+            if (alimento_deletar(conn, nome)) printf("Alimento removido!\n");
+            else printf("Alimento nao encontrado.\n");
+        }
+    }
+}
+
 int main(void) {
     MYSQL *conn = db_conectar();
     if (!conn) return 1;
@@ -269,6 +312,7 @@ int main(void) {
         printf("2. Gerenciar Viveiros\n");
         printf("3. Gerenciar Animais\n");
         printf("4. Gerenciar Manutencoes\n");
+        printf("5. Gerenciar Alimentacao\n");
         printf("0. Sair\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
@@ -277,6 +321,7 @@ int main(void) {
         else if (opcao == 2) menu_viveiros(conn);
         else if (opcao == 3) menu_animais(conn);
         else if (opcao == 4) menu_manutencoes(conn);
+        else if (opcao == 5) menu_alimentacao(conn);
     }
 
     db_desconectar(conn);
