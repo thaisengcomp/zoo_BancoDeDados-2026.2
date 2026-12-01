@@ -499,7 +499,7 @@ void menu_veterinarios(MYSQL *conn) {
             ler_texto("CPF do veterinario a atualizar: ", v.cpf_f, sizeof(v.cpf_f));
             ler_texto("Novo RQE: ", v.rqe, sizeof(v.rqe));
             ler_texto("Novo ano de formacao: ", buf, sizeof(buf));
-            sscanf(buf, "%d", &v.ano_formacao);
+            ler_texto("Ano de formacao: ", v.ano_formacao, sizeof(v.ano_formacao));
 
             if (veterinario_atualizar(conn, &v)) printf("Veterinario atualizado!\n");
             else printf("Nenhum veterinario encontrado (ou dados identicos).\n");
