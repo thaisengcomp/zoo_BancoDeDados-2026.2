@@ -7,6 +7,7 @@
 #include "dao/manutencao_dao.h"
 #include "dao/alimentacao_dao.h"
 #include "dao/animal_come_alimento.h"
+#include "dao/departamento_dao.h"
 
 void ler_texto(const char *prompt, char *dest, int tam) {
     printf("%s", prompt);
@@ -356,6 +357,43 @@ void menu_come(MYSQL *conn) {
     }
 }
 
+void menu_departamentos(MYSQL *conn) {
+    int opcao = -1;
+    char buf[16];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR DEPARTAMENTOS ===\n");
+        printf("1. Cadastrar departamento\n");
+        printf("2. Listar departamentos\n");
+        printf("3. Atualizar departamento\n");
+        printf("4. Remover departamento\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Departamento dep;
+            ler_texto("Nome do departamento: ", dep.nome, sizeof(dep.nome));
+            if (departamento_inserir(conn, &dep)) printf("Departamento #%d cadastrado!\n", dep.cod_dep);
+        } else if (opcao == 2) {
+            departamento_listar(conn);
+        } else if (opcao == 3) {
+            Departamento dep;
+            ler_texto("Codigo do departamento a atualizar: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &dep.cod_dep);
+            ler_texto("Novo nome do departamento: ", dep.nome, sizeof(dep.nome));
+            if (departamento_atualizar(conn, &dep, dep.nome)) printf("Departamento atualizado!\n");
+            else printf("Nenhum departamento encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            int cod;
+            ler_texto("Codigo do departamento a remover: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &cod);
+            if (departamento_deletar(conn, cod)) printf("Departamento removido!\n");
+            else printf("Departamento nao encontrado.\n");
+        }
+    }
+}
+
 int main(void) {
     MYSQL *conn = db_conectar();
     if (!conn) return 1;
@@ -371,6 +409,7 @@ int main(void) {
         printf("4. Gerenciar Manutencoes\n");
         printf("5. Gerenciar Alimentacao\n");
         printf("6. Gerenciar Dieta (Animal COME Alimento)\n");
+        printf("7. Gerenciar Departamentos\n");
         printf("0. Sair\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
@@ -381,6 +420,7 @@ int main(void) {
         else if (opcao == 4) menu_manutencoes(conn);
         else if (opcao == 5) menu_alimentacao(conn);
         else if (opcao == 6) menu_come(conn);
+        else if (opcao == 7) menu_departamentos(conn);
     }
 
     db_desconectar(conn);
