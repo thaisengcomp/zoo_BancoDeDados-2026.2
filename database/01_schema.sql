@@ -133,3 +133,5 @@ create table atende
     foreign key (id_pet) references animal(id_pet),
 	primary key (id_func, id_pet)
     );
+
+    alter table animal add column foto mediumblob;     // ensinado pelo gemini, pq eu nao fazia ideia de que era possivel fazer isso

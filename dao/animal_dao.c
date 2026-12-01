@@ -213,3 +213,97 @@ int animal_deletar(MYSQL *conn, const char *id_pet) {
     mysql_stmt_close(stmt);
     return afetadas > 0;
 }
+
+// essas duas ultimas funcoes foram 100% ensinadas pelo gemini, pq eu nao fazia ideia de que era possivel fazer isso
+// mas pedi para que me explicasse como funciona e entendi :)
+
+int animal_salvar_foto(MYSQL *conn, const char *id_pet, const char *caminho_arquivo) {
+    FILE *fp = fopen(caminho_arquivo, "rb");
+    if (!fp) {
+        fprintf(stderr, "Nao foi possivel abrir o arquivo: %s\n", caminho_arquivo);
+        return 0;
+    }
+
+    fseek(fp, 0, SEEK_END);
+    long tamanho = ftell(fp);
+    rewind(fp);
+
+    char *dados = malloc(tamanho);
+    if (!dados) {
+        fclose(fp);
+        return 0;
+    }
+
+    fread(dados, 1, tamanho, fp);
+    fclose(fp);
+
+    const char *sql = "UPDATE animal SET foto = ? WHERE id_pet = ?";
+    MYSQL_STMT *stmt = mysql_stmt_init(conn);
+    if (!stmt) {
+        free(dados);
+        return 0;
+    }
+
+    if (mysql_stmt_prepare(stmt, sql, strlen(sql)) != 0) {
+        fprintf(stderr, "Erro prepare: %s\n", mysql_stmt_error(stmt));
+        mysql_stmt_close(stmt);
+        free(dados);
+        return 0;
+    }
+
+    MYSQL_BIND bind[2];
+    memset(bind, 0, sizeof(bind));
+
+    unsigned long len_foto = (unsigned long)tamanho;
+    unsigned long len_pet = strlen(id_pet);
+
+    bind[0].buffer_type = MYSQL_TYPE_LONG_BLOB;
+    bind[0].buffer = dados;
+    bind[0].buffer_length = len_foto;
+    bind[0].length = &len_foto;
+
+    bind[1].buffer_type = MYSQL_TYPE_STRING;
+    bind[1].buffer = (char *)id_pet;
+    bind[1].length = &len_pet;
+
+    int ok = (mysql_stmt_bind_param(stmt, bind) == 0 && mysql_stmt_execute(stmt) == 0);
+    if (!ok) fprintf(stderr, "Erro ao salvar foto: %s\n", mysql_stmt_error(stmt));
+
+    my_ulonglong afetadas = ok ? mysql_stmt_affected_rows(stmt) : 0;
+    mysql_stmt_close(stmt);
+    free(dados);
+    return afetadas > 0;
+}
+
+int animal_exportar_foto(MYSQL *conn, const char *id_pet, const char *caminho_destino) {
+    char sql[128];
+    snprintf(sql, sizeof(sql), "SELECT foto FROM animal WHERE id_pet = '%s'", id_pet);
+
+    if (mysql_query(conn, sql) != 0) {
+        fprintf(stderr, "Erro ao buscar foto: %s\n", mysql_error(conn));
+        return 0;
+    }
+
+    MYSQL_RES *res = mysql_store_result(conn);
+    if (!res) return 0;
+
+    MYSQL_ROW row = mysql_fetch_row(res);
+    unsigned long *lengths = mysql_fetch_lengths(res);
+
+    if (!row || !row[0] || lengths[0] == 0) {
+        mysql_free_result(res);
+        return 0;
+    }
+
+    FILE *fp = fopen(caminho_destino, "wb");
+    if (!fp) {
+        fprintf(stderr, "Nao foi possivel criar o arquivo: %s\n", caminho_destino);
+        mysql_free_result(res);
+        return 0;
+    }
+
+    fwrite(row[0], 1, lengths[0], fp);
+    fclose(fp);
+    mysql_free_result(res);
+    return 1;
+}

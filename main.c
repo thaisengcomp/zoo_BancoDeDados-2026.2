@@ -199,6 +199,20 @@ void menu_animais(MYSQL *conn) {
             ler_texto("ID do pet a remover: ", id, sizeof(id));
             if (animal_deletar(conn, id)) printf("Animal removido!\n");
             else printf("Animal nao encontrado.\n");
+        } else if (opcao == 5) {
+            char id[7], caminho[256];
+            animal_listar(conn);
+            ler_texto("ID do pet: ", id, sizeof(id));
+            ler_texto("Caminho da foto (ex: leao.jpg): ", caminho, sizeof(caminho));
+            if (animal_salvar_foto(conn, id, caminho)) printf("Foto salva no banco!\n");
+            else printf("Erro ao salvar foto (verifique o ID e o arquivo).\n");
+        } else if (opcao == 6) {
+            char id[7], destino[256];
+            animal_listar(conn);
+            ler_texto("ID do pet: ", id, sizeof(id));
+            ler_texto("Salvar como (ex: copia_leao.jpg): ", destino, sizeof(destino));
+            if (animal_exportar_foto(conn, id, destino)) printf("Foto exportada com sucesso!\n");
+            else printf("Foto nao encontrada para este animal.\n");
         }
     }
 }
