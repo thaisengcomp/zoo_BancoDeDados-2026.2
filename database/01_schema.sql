@@ -22,6 +22,7 @@ create table animal
     pais_origem varchar(60),
     status_vida enum ('vivo', 'morto') not null,
     sexo char(1) not null,
+	foto mediumblob,
     id_especie varchar(60) not null,
     id_viveiro int not null,
     
