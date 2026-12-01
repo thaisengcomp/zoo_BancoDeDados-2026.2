@@ -88,6 +88,7 @@ void menu_especies(MYSQL *conn) {
             else printf("Nenhuma especie encontrada (ou dados identicos).\n");
         } else if (opcao == 4) {
             char nome[61];
+            especie_listar(conn);
             ler_texto("Nome cientifico a remover: ", nome, sizeof(nome));
             if (especie_deletar(conn, nome)) printf("Especie removida!\n");
             else printf("Especie nao encontrada.\n");
@@ -144,6 +145,8 @@ void menu_animais(MYSQL *conn) {
         printf("2. Listar animais\n");
         printf("3. Atualizar animal\n");
         printf("4. Remover animal\n");
+        printf("5. Salvar foto do animal\n");
+        printf("6. Exportar foto do animal\n");
         printf("0. Voltar\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
