@@ -18,7 +18,7 @@ int manutencao_inserir(MYSQL *conn, Manutencao *m) {
     strcpy(m->tipo_manutencao, tipo);
 
     const char *sql =
-        "INSERT INTO manutencao (cod_manutencao, data_hora_manutencao, cod_viveiro, tipo_manutencao) "
+        "INSERT INTO manutencao (cod_manutencao, data_hora_manutencao, id_viveiro, tipo_manutencao) "
         "VALUES (?, ?, ?, ?)";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
@@ -62,9 +62,9 @@ int manutencao_inserir(MYSQL *conn, Manutencao *m) {
 
 void manutencao_listar(MYSQL *conn) {
     const char *sql =
-        "SELECT m.data_hora_manutencao, m.cod_viveiro, v.tipo_viveiro, m.cod_manutencao, m.tipo_manutencao "
+        "SELECT m.data_hora_manutencao, m.id_viveiro, v.tipo_viveiro, m.cod_manutencao, m.tipo_manutencao "
         "FROM manutencao m "
-        "INNER JOIN viveiro v ON m.cod_viveiro = v.cod_viveiro "
+        "INNER JOIN viveiro v ON m.id_viveiro = v.cod_viveiro "
         "ORDER BY m.data_hora_manutencao DESC";
 
     if (mysql_query(conn, sql) != 0) {
@@ -100,7 +100,7 @@ int manutencao_atualizar(MYSQL *conn, const Manutencao *m, int novo_cod_manutenc
 
     const char *sql =
         "UPDATE manutencao SET cod_manutencao = ?, tipo_manutencao = ? "
-        "WHERE data_hora_manutencao = ? AND cod_viveiro = ? AND cod_manutencao = ?";
+        "WHERE data_hora_manutencao = ? AND id_viveiro = ? AND cod_manutencao = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
@@ -148,7 +148,7 @@ int manutencao_atualizar(MYSQL *conn, const Manutencao *m, int novo_cod_manutenc
 int manutencao_deletar(MYSQL *conn, const char *data_hora_manutencao, int cod_viveiro, int cod_manutencao) {
     const char *sql =
         "DELETE FROM manutencao "
-        "WHERE data_hora_manutencao = ? AND cod_viveiro = ? AND cod_manutencao = ?";
+        "WHERE data_hora_manutencao = ? AND id_viveiro = ? AND cod_manutencao = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;

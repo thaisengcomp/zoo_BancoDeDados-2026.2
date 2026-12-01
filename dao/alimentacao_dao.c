@@ -3,7 +3,7 @@
 #include <string.h>
 
 int alimento_inserir(MYSQL *conn, const Alimento *al) {
-    const char *sql = "INSERT INTO alimento (nome_alimento, fornecedor, tipo_alimento) VALUES (?, ?, ?)";
+    const char *sql = "INSERT INTO alimentacao (nome_alimento, fornecedor, tipo_alimento) VALUES (?, ?, ?)";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -43,7 +43,7 @@ int alimento_inserir(MYSQL *conn, const Alimento *al) {
 }
 
 void alimento_listar(MYSQL *conn) {
-    const char *sql = "SELECT nome_alimento, fornecedor, tipo_alimento FROM alimento";
+    const char *sql = "SELECT nome_alimento, fornecedor, tipo_alimento FROM alimentacao";
     if (mysql_query(conn, sql) != 0) {
         fprintf(stderr, "Erro ao listar: %s\n", mysql_error(conn));
         return;
@@ -67,7 +67,7 @@ void alimento_listar(MYSQL *conn) {
 }
 
 int alimento_atualizar(MYSQL *conn, const Alimento *al) {
-    const char *sql = "UPDATE alimento SET fornecedor = ?, tipo_alimento = ? WHERE nome_alimento = ?";
+    const char *sql = "UPDATE alimentacao SET fornecedor = ?, tipo_alimento = ? WHERE nome_alimento = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -108,7 +108,7 @@ int alimento_atualizar(MYSQL *conn, const Alimento *al) {
 }
 
 int alimento_deletar(MYSQL *conn, const char *nome_alimento) {
-    const char *sql = "DELETE FROM alimento WHERE nome_alimento = ?";
+    const char *sql = "DELETE FROM alimentacao WHERE nome_alimento = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 

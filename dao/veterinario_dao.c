@@ -3,7 +3,7 @@
 #include <string.h>
 
 int veterinario_inserir(MYSQL *conn, const Veterinario *v) {
-    const char *sql = "INSERT INTO veterinario (cpf_f, rqe, ano_formacao) VALUES (?, ?, ?)";
+    const char *sql = "INSERT INTO veterinario (id_func, rqe, ano_formacao) VALUES (?, ?, ?)";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -18,7 +18,8 @@ int veterinario_inserir(MYSQL *conn, const Veterinario *v) {
 
     unsigned long len_cpf = strlen(v->cpf_f);
     unsigned long len_rqe = strlen(v->rqe);
-    unsigned long len_ano_formacao = sizeof(v->ano_formacao);
+    unsigned long len_ano_formacao = strlen(v->ano_formacao);
+
     bind[0].buffer_type = MYSQL_TYPE_STRING;
     bind[0].buffer = (char *)v->cpf_f;
     bind[0].length = &len_cpf;
@@ -28,7 +29,7 @@ int veterinario_inserir(MYSQL *conn, const Veterinario *v) {
     bind[1].length = &len_rqe;
 
     bind[2].buffer_type = MYSQL_TYPE_STRING;
-    bind[2].buffer = (char *)&v->ano_formacao;
+    bind[2].buffer = (char *)v->ano_formacao;
     bind[2].length = &len_ano_formacao;
 
     if (mysql_stmt_bind_param(stmt, bind) != 0 || mysql_stmt_execute(stmt) != 0) {
@@ -43,9 +44,9 @@ int veterinario_inserir(MYSQL *conn, const Veterinario *v) {
 
 void veterinario_listar(MYSQL *conn) {
     const char *sql =
-        "SELECT v.cpf_f, f.nome, v.rqe, v.ano_formacao "
+        "SELECT v.id_func, f.nome, v.rqe, v.ano_formacao "
         "FROM veterinario v "
-        "INNER JOIN funcionario f ON v.cpf_f = f.cpf_f "
+        "INNER JOIN funcionario f ON v.id_func = f.cpf_f "
         "ORDER BY f.nome";
 
     if (mysql_query(conn, sql) != 0) {
@@ -72,7 +73,7 @@ void veterinario_listar(MYSQL *conn) {
 }
 
 int veterinario_atualizar(MYSQL *conn, const Veterinario *v) {
-    const char *sql = "UPDATE veterinario SET rqe = ?, ano_formacao = ? WHERE cpf_f = ?";
+    const char *sql = "UPDATE veterinario SET rqe = ?, ano_formacao = ? WHERE id_func = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -86,17 +87,16 @@ int veterinario_atualizar(MYSQL *conn, const Veterinario *v) {
     memset(bind, 0, sizeof(bind));
 
     unsigned long len_rqe = strlen(v->rqe);
+    unsigned long len_ano_formacao = strlen(v->ano_formacao);
     unsigned long len_cpf = strlen(v->cpf_f);
-    unsigned long len_ano_formacao = sizeof(v->ano_formacao);
 
     bind[0].buffer_type = MYSQL_TYPE_STRING;
     bind[0].buffer = (char *)v->rqe;
     bind[0].length = &len_rqe;
 
     bind[1].buffer_type = MYSQL_TYPE_STRING;
-    bind[1].buffer = (char *)&v->ano_formacao;
+    bind[1].buffer = (char *)v->ano_formacao;
     bind[1].length = &len_ano_formacao;
-
 
     bind[2].buffer_type = MYSQL_TYPE_STRING;
     bind[2].buffer = (char *)v->cpf_f;
@@ -114,7 +114,7 @@ int veterinario_atualizar(MYSQL *conn, const Veterinario *v) {
 }
 
 int veterinario_deletar(MYSQL *conn, const char *cpf_f) {
-    const char *sql = "DELETE FROM veterinario WHERE cpf_f = ?";
+    const char *sql = "DELETE FROM veterinario WHERE id_func = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 

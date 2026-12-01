@@ -4,7 +4,7 @@
 
 int faz_inserir(MYSQL *conn, const Faz *fz) {
     const char *sql =
-        "INSERT INTO faz (cpf_f, data_hora_manutencao, cod_manutencao, cod_viveiro) "
+        "INSERT INTO faz (id_func, data_hora_manutencao, cod_manutencao, id_viveiro) "
         "VALUES (?, ?, ?, ?)";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
@@ -48,13 +48,13 @@ int faz_inserir(MYSQL *conn, const Faz *fz) {
 
 void faz_listar(MYSQL *conn) {
     const char *sql =
-        "SELECT fz.cpf_f, f.nome, fz.data_hora_manutencao, fz.cod_viveiro, fz.cod_manutencao, m.tipo_manutencao "
+        "SELECT fz.id_func, f.nome, fz.data_hora_manutencao, fz.id_viveiro, fz.cod_manutencao, m.tipo_manutencao "
         "FROM faz fz "
-        "INNER JOIN funcionario f ON fz.cpf_f = f.cpf_f "
+        "INNER JOIN funcionario f ON fz.id_func = f.cpf_f "
         "INNER JOIN manutencao m "
         "  ON fz.data_hora_manutencao = m.data_hora_manutencao "
         " AND fz.cod_manutencao = m.cod_manutencao "
-        " AND fz.cod_viveiro = m.cod_viveiro "
+        " AND fz.id_viveiro = m.id_viveiro "
         "ORDER BY fz.data_hora_manutencao DESC";
 
     if (mysql_query(conn, sql) != 0) {
@@ -85,8 +85,8 @@ void faz_listar(MYSQL *conn) {
 
 int faz_atualizar(MYSQL *conn, const Faz *antigo, const char *novo_cpf_f) {
     const char *sql =
-        "UPDATE faz SET cpf_f = ? "
-        "WHERE cpf_f = ? AND data_hora_manutencao = ? AND cod_manutencao = ? AND cod_viveiro = ?";
+        "UPDATE faz SET id_func = ? "
+        "WHERE id_func = ? AND data_hora_manutencao = ? AND cod_manutencao = ? AND id_viveiro = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
@@ -136,7 +136,7 @@ int faz_atualizar(MYSQL *conn, const Faz *antigo, const char *novo_cpf_f) {
 int faz_deletar(MYSQL *conn, const Faz *fz) {
     const char *sql =
         "DELETE FROM faz "
-        "WHERE cpf_f = ? AND data_hora_manutencao = ? AND cod_manutencao = ? AND cod_viveiro = ?";
+        "WHERE id_func = ? AND data_hora_manutencao = ? AND cod_manutencao = ? AND id_viveiro = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;

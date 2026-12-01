@@ -3,7 +3,7 @@
 #include <string.h>
 
 int come_inserir(MYSQL *conn, const Come *cm) {
-    const char *sql = "INSERT INTO come (nome_alimento, id_pet) VALUES (?, ?)";
+    const char *sql = "INSERT INTO come (id_alimentacao, id_pet) VALUES (?, ?)";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -39,10 +39,10 @@ int come_inserir(MYSQL *conn, const Come *cm) {
 
 void come_listar(MYSQL *conn) {
     const char *sql =
-        "SELECT c.id_pet, a.nome_animal, c.nome_alimento, al.tipo_alimento "
+        "SELECT c.id_pet, a.nome_animal, c.id_alimentacao, al.tipo_alimento "
         "FROM come c "
         "INNER JOIN animal a ON c.id_pet = a.id_pet "
-        "INNER JOIN alimento al ON c.nome_alimento = al.nome_alimento "
+        "INNER JOIN alimentacao al ON c.id_alimentacao = al.nome_alimento "
         "ORDER BY a.nome_animal";
 
     if (mysql_query(conn, sql) != 0) {
@@ -70,8 +70,8 @@ void come_listar(MYSQL *conn) {
 
 int come_atualizar(MYSQL *conn, const Come *antigo, const char *novo_alimento) {
     const char *sql =
-        "UPDATE come SET nome_alimento = ? "
-        "WHERE nome_alimento = ? AND id_pet = ?";
+        "UPDATE come SET id_alimentacao = ? "
+        "WHERE id_alimentacao = ? AND id_pet = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
@@ -113,7 +113,7 @@ int come_atualizar(MYSQL *conn, const Come *antigo, const char *novo_alimento) {
 }
 
 int come_deletar(MYSQL *conn, const char *nome_alimento, const char *id_pet) {
-    const char *sql = "DELETE FROM come WHERE nome_alimento = ? AND id_pet = ?";
+    const char *sql = "DELETE FROM come WHERE id_alimentacao = ? AND id_pet = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
