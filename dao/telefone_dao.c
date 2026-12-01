@@ -3,7 +3,7 @@
 #include <string.h>
 
 int telefone_inserir(MYSQL *conn, const Telefone *tel) {
-    const char *sql = "INSERT INTO telefone (num_telefone, cpf_f) VALUES (?, ?)";
+    const char *sql = "INSERT INTO telefone_func (num_telefone, id_func) VALUES (?, ?)";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
@@ -39,9 +39,9 @@ int telefone_inserir(MYSQL *conn, const Telefone *tel) {
 
 void telefone_listar(MYSQL *conn) {
     const char *sql =
-        "SELECT t.cpf_f, f.nome, t.num_telefone "
-        "FROM telefone t "
-        "INNER JOIN funcionario f ON t.cpf_f = f.cpf_f "
+        "SELECT t.id_func, f.nome, t.num_telefone "
+        "FROM telefone_func t "
+        "INNER JOIN funcionario f ON t.id_func = f.cpf_f "
         "ORDER BY f.nome";
 
     if (mysql_query(conn, sql) != 0) {
@@ -68,8 +68,8 @@ void telefone_listar(MYSQL *conn) {
 
 int telefone_atualizar(MYSQL *conn, const Telefone *antigo, const char *novo_num) {
     const char *sql =
-        "UPDATE telefone SET num_telefone = ? "
-        "WHERE num_telefone = ? AND cpf_f = ?";
+        "UPDATE telefone_func SET num_telefone = ? "
+        "WHERE num_telefone = ? AND id_func = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
@@ -111,7 +111,7 @@ int telefone_atualizar(MYSQL *conn, const Telefone *antigo, const char *novo_num
 }
 
 int telefone_deletar(MYSQL *conn, const char *num_telefone, const char *cpf_f) {
-    const char *sql = "DELETE FROM telefone WHERE num_telefone = ? AND cpf_f = ?";
+    const char *sql = "DELETE FROM telefone_func WHERE num_telefone = ? AND id_func = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) return 0;
 
