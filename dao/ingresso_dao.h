@@ -4,7 +4,7 @@
 #include <mysql/mysql.h>
 
 typedef struct {
-    int cod_ingresso;
+    char cod_ingresso[16];
     char tipo_ingresso[21];
     char data_hora[20];
     char forma_pagamento[21];
@@ -12,9 +12,9 @@ typedef struct {
     char cpf_f[12];
 } Ingresso;
 
-int ingresso_inserir(MYSQL *conn, Ingresso *ing);
+int ingresso_inserir(MYSQL *conn, const Ingresso *ing);
 void ingresso_listar(MYSQL *conn);
 int ingresso_atualizar(MYSQL *conn, const Ingresso *ing);
-int ingresso_deletar(MYSQL *conn, int cod_ingresso);
+int ingresso_deletar(MYSQL *conn, const char *cod_ingresso);
 
 #endif
