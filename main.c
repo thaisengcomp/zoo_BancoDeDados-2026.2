@@ -169,6 +169,7 @@ void menu_animais(MYSQL *conn) {
             viveiro_listar(conn);
             ler_texto("Codigo do viveiro: ", buf, sizeof(buf));
             sscanf(buf, "%d", &a.id_viveiro);
+            ler_texto("Caminho da foto (Enter para pular): ", a.caminho_foto, sizeof(a.caminho_foto));
 
             if (animal_inserir(conn, &a)) printf("Animal cadastrado!\n");
         } else if (opcao == 2) {
@@ -194,6 +195,7 @@ void menu_animais(MYSQL *conn) {
             viveiro_listar(conn);
             ler_texto("Novo codigo do viveiro: ", buf, sizeof(buf));
             sscanf(buf, "%d", &a.id_viveiro);
+            ler_texto("Novo caminho da foto (Enter para manter a atual): ", a.caminho_foto, sizeof(a.caminho_foto));
 
             if (animal_atualizar(conn, &a)) printf("Animal atualizado!\n");
             else printf("Nenhum animal encontrado (ou dados identicos).\n");

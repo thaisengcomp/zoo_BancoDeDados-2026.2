@@ -1,23 +1,69 @@
 #include "animal_dao.h"
+#include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+static int carregar_arquivo(const char *caminho, char **dados, unsigned long *tamanho) {
+    *dados = NULL;
+    *tamanho = 0;
+
+    if (!caminho || caminho[0] == '\0') return 1;
+
+    FILE *fp = fopen(caminho, "rb");
+    if (!fp) {
+        fprintf(stderr, "Nao foi possivel abrir o arquivo: %s\n", caminho);
+        return 0;
+    }
+
+    fseek(fp, 0, SEEK_END);
+    long tam = ftell(fp);
+    rewind(fp);
+
+    if (tam <= 0) {
+        fclose(fp);
+        return 1;
+    }
+
+    *dados = malloc((size_t)tam);
+    if (!*dados) {
+        fclose(fp);
+        return 0;
+    }
+
+    fread(*dados, 1, (size_t)tam, fp);
+    fclose(fp);
+    *tamanho = (unsigned long)tam;
+    return 1;
+}
+
 int animal_inserir(MYSQL *conn, const Animal *a) {
+    char *dados_foto = NULL;
+    unsigned long len_foto = 0;
+
+    if (!carregar_arquivo(a->caminho_foto, &dados_foto, &len_foto)) {
+        return 0;
+    }
+
     const char *sql =
         "INSERT INTO animal (id_pet, nome_animal, altura_cm, peso_kg, data_nasc, "
-        "pais_origem, status_vida, sexo, id_especie, id_viveiro) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        "pais_origem, status_vida, sexo, id_especie, id_viveiro, foto_animal) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
-    if (!stmt) return 0;
+    if (!stmt) {
+        free(dados_foto);
+        return 0;
+    }
 
     if (mysql_stmt_prepare(stmt, sql, strlen(sql)) != 0) {
         fprintf(stderr, "Erro prepare: %s\n", mysql_stmt_error(stmt));
         mysql_stmt_close(stmt);
+        free(dados_foto);
         return 0;
     }
 
-    MYSQL_BIND bind[10];
+    MYSQL_BIND bind[11];
     memset(bind, 0, sizeof(bind));
 
     unsigned long len_id = strlen(a->id_pet);
@@ -27,6 +73,7 @@ int animal_inserir(MYSQL *conn, const Animal *a) {
     unsigned long len_status = strlen(a->status_vida);
     unsigned long len_sexo = strlen(a->sexo);
     unsigned long len_esp = strlen(a->id_especie);
+    bool foto_nula = (dados_foto == NULL);
 
     bind[0].buffer_type = MYSQL_TYPE_STRING;
     bind[0].buffer = (char *)a->id_pet;
@@ -65,13 +112,21 @@ int animal_inserir(MYSQL *conn, const Animal *a) {
     bind[9].buffer_type = MYSQL_TYPE_LONG;
     bind[9].buffer = (char *)&a->id_viveiro;
 
+    bind[10].buffer_type = MYSQL_TYPE_LONG_BLOB;
+    bind[10].buffer = dados_foto;
+    bind[10].buffer_length = len_foto;
+    bind[10].length = &len_foto;
+    bind[10].is_null = &foto_nula;
+
     if (mysql_stmt_bind_param(stmt, bind) != 0 || mysql_stmt_execute(stmt) != 0) {
         fprintf(stderr, "Erro ao inserir animal: %s\n", mysql_stmt_error(stmt));
         mysql_stmt_close(stmt);
+        free(dados_foto);
         return 0;
     }
 
     mysql_stmt_close(stmt);
+    free(dados_foto);
     return 1;
 }
 
@@ -111,21 +166,33 @@ void animal_listar(MYSQL *conn) {
 }
 
 int animal_atualizar(MYSQL *conn, const Animal *a) {
+    char *dados_foto = NULL;
+    unsigned long len_foto = 0;
+
+    if (!carregar_arquivo(a->caminho_foto, &dados_foto, &len_foto)) {
+        return 0;
+    }
+
     const char *sql =
         "UPDATE animal SET nome_animal = ?, altura_cm = ?, peso_kg = ?, data_nasc = ?, "
-        "pais_origem = ?, status_vida = ?, sexo = ?, id_especie = ?, id_viveiro = ? "
+        "pais_origem = ?, status_vida = ?, sexo = ?, id_especie = ?, id_viveiro = ?, "
+        "foto_animal = COALESCE(?, foto_animal) "
         "WHERE id_pet = ?";
 
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
-    if (!stmt) return 0;
+    if (!stmt) {
+        free(dados_foto);
+        return 0;
+    }
 
     if (mysql_stmt_prepare(stmt, sql, strlen(sql)) != 0) {
         fprintf(stderr, "Erro prepare: %s\n", mysql_stmt_error(stmt));
         mysql_stmt_close(stmt);
+        free(dados_foto);
         return 0;
     }
 
-    MYSQL_BIND bind[10];
+    MYSQL_BIND bind[11];
     memset(bind, 0, sizeof(bind));
 
     unsigned long len_nome = strlen(a->nome_animal);
@@ -135,6 +202,7 @@ int animal_atualizar(MYSQL *conn, const Animal *a) {
     unsigned long len_sexo = strlen(a->sexo);
     unsigned long len_esp = strlen(a->id_especie);
     unsigned long len_id = strlen(a->id_pet);
+    bool foto_nula = (dados_foto == NULL);
 
     bind[0].buffer_type = MYSQL_TYPE_STRING;
     bind[0].buffer = (char *)a->nome_animal;
@@ -169,18 +237,26 @@ int animal_atualizar(MYSQL *conn, const Animal *a) {
     bind[8].buffer_type = MYSQL_TYPE_LONG;
     bind[8].buffer = (char *)&a->id_viveiro;
 
-    bind[9].buffer_type = MYSQL_TYPE_STRING;
-    bind[9].buffer = (char *)a->id_pet;
-    bind[9].length = &len_id;
+    bind[9].buffer_type = MYSQL_TYPE_LONG_BLOB;
+    bind[9].buffer = dados_foto;
+    bind[9].buffer_length = len_foto;
+    bind[9].length = &len_foto;
+    bind[9].is_null = &foto_nula;
+
+    bind[10].buffer_type = MYSQL_TYPE_STRING;
+    bind[10].buffer = (char *)a->id_pet;
+    bind[10].length = &len_id;
 
     if (mysql_stmt_bind_param(stmt, bind) != 0 || mysql_stmt_execute(stmt) != 0) {
         fprintf(stderr, "Erro ao atualizar animal: %s\n", mysql_stmt_error(stmt));
         mysql_stmt_close(stmt);
+        free(dados_foto);
         return 0;
     }
 
     my_ulonglong afetadas = mysql_stmt_affected_rows(stmt);
     mysql_stmt_close(stmt);
+    free(dados_foto);
     return afetadas > 0;
 }
 
@@ -214,30 +290,15 @@ int animal_deletar(MYSQL *conn, const char *id_pet) {
     return afetadas > 0;
 }
 
-// essas duas ultimas funcoes foram 100% ensinadas pelo gemini, pq eu nao fazia ideia de que era possivel fazer isso
-// mas pedi para que me explicasse como funciona e entendi :)
-
 int animal_salvar_foto(MYSQL *conn, const char *id_pet, const char *caminho_arquivo) {
-    FILE *fp = fopen(caminho_arquivo, "rb");
-    if (!fp) {
-        fprintf(stderr, "Nao foi possivel abrir o arquivo: %s\n", caminho_arquivo);
+    char *dados = NULL;
+    unsigned long len_foto = 0;
+
+    if (!carregar_arquivo(caminho_arquivo, &dados, &len_foto) || !dados) {
         return 0;
     }
 
-    fseek(fp, 0, SEEK_END);
-    long tamanho = ftell(fp);
-    rewind(fp);
-
-    char *dados = malloc(tamanho);
-    if (!dados) {
-        fclose(fp);
-        return 0;
-    }
-
-    fread(dados, 1, tamanho, fp);
-    fclose(fp);
-
-    const char *sql = "UPDATE animal SET foto = ? WHERE id_pet = ?";
+    const char *sql = "UPDATE animal SET foto_animal = ? WHERE id_pet = ?";
     MYSQL_STMT *stmt = mysql_stmt_init(conn);
     if (!stmt) {
         free(dados);
@@ -254,7 +315,6 @@ int animal_salvar_foto(MYSQL *conn, const char *id_pet, const char *caminho_arqu
     MYSQL_BIND bind[2];
     memset(bind, 0, sizeof(bind));
 
-    unsigned long len_foto = (unsigned long)tamanho;
     unsigned long len_pet = strlen(id_pet);
 
     bind[0].buffer_type = MYSQL_TYPE_LONG_BLOB;
@@ -277,7 +337,7 @@ int animal_salvar_foto(MYSQL *conn, const char *id_pet, const char *caminho_arqu
 
 int animal_exportar_foto(MYSQL *conn, const char *id_pet, const char *caminho_destino) {
     char sql[128];
-    snprintf(sql, sizeof(sql), "SELECT foto FROM animal WHERE id_pet = '%s'", id_pet);
+    snprintf(sql, sizeof(sql), "SELECT foto_animal FROM animal WHERE id_pet = '%s'", id_pet);
 
     if (mysql_query(conn, sql) != 0) {
         fprintf(stderr, "Erro ao buscar foto: %s\n", mysql_error(conn));

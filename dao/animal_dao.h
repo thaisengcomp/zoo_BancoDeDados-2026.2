@@ -14,6 +14,7 @@ typedef struct {
     char sexo[2];
     char id_especie[61];
     int id_viveiro;
+    char caminho_foto[256];
 } Animal;
 
 int animal_inserir(MYSQL *conn, const Animal *a);
