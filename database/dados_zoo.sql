@@ -1,23 +1,23 @@
 use zoo;
 
 insert into especie (nome_cientifico, nome_popular, classe, tipo_alimentacao) values
-('Pygoscelis adeliae', 'Pinguim-de-adélia', 'ave', 'carnivoro'),
-('Lontra canadensis', 'Lontra-do-canadá', 'mamifero', 'carnivoro'),
-('Equus quagga', 'Zebra-das-planicies', 'mamifero', 'herbivoro'),
-('Giraffa camelopardalis', 'Girafa', 'mamifero', 'herbivoro'),
-('Hippopotamus amphibius', 'Hipopotamo', 'mamifero', 'herbivoro'),
-('Panthera leo', 'Leao', 'mamifero', 'carnivoro'),
-('Lemur catta', 'Lemure-de-cauda-anelada', 'mamifero', 'onivoro'),
-('Daubentonia madagascariensis', 'Aie-aie (Lemure)', 'mamifero', 'onivoro'),
-('Microcebus murinus', 'Lemure-rato-cinzento', 'mamifero', 'onivoro'),
-('Ailuropoda melanoleuca', 'Panda-gigante', 'mamifero', 'herbivoro'),
-('Panthera tigris', 'Tigre', 'mamifero', 'carnivoro'),
-('Tenodera sinensis', 'Louva-a-deus-chines', 'inseto', 'carnivoro'),
-('Rhinopithecus roxellana', 'Macaco-dourado', 'mamifero', 'onivoro'),
-('Grus japonensis', 'Grou-de-coroa-vermelha', 'ave', 'carnivoro'),
-('Trimeresurus stejnegeri', 'Víbora-verde-chinesa', 'reptil', 'carnivoro'),
-('Ailurus fulgens', 'Panda-vermelho', 'mamifero', 'herbivoro'),
-('Chelonoidis niger', 'Tartaruga-gigante-de-galápagos', 'reptil', 'herbivoro');
+('Pygoscelis adeliae', 'Pinguim-de-adelia', 'Ave', 'carnivoro'),
+('Lontra canadensis', 'Lontra-do-canada', 'Mamifero', 'carnivoro'),
+('Equus quagga', 'Zebra-das-planicies', 'Mamifero', 'herbivoro'),
+('Giraffa camelopardalis', 'Girafa', 'Mamifero', 'herbivoro'),
+('Hippopotamus amphibius', 'Hipopotamo', 'Mamifero', 'herbivoro'),
+('Panthera leo', 'Leao', 'Mamifero', 'Carnivoro'),
+('Lemur catta', 'Lemure-de-cauda-anelada', 'Mamifero', 'onivoro'),
+('Daubentonia madagascariensis', 'Aie-aie (Lemure)', 'Mamifero', 'onivoro'),
+('Microcebus murinus', 'Lemure-rato-cinzento', 'Mamifero', 'onivoro'),
+('Ailuropoda melanoleuca', 'Panda-gigante', 'Mamifero', 'herbivoro'),
+('Panthera tigris', 'Tigre', 'Mamifero', 'carnivoro'),
+('Tenodera sinensis', 'Louva-a-deus-chines', 'Inseto', 'carnivoro'),
+('Rhinopithecus roxellana', 'Macaco-dourado', 'Mamifero', 'onivoro'),
+('Grus japonensis', 'Grou-de-coroa-vermelha', 'Ave', 'carnivoro'),
+('Trimeresurus stejnegeri', 'Vibora-verde-chinesa', 'Reptil', 'carnivoro'),
+('Ailurus fulgens', 'Panda-vermelho', 'Mamifero', 'herbivoro'),
+('Chelonoidis niger', 'Tartaruga-gigante-de-galapagos', 'Reptil', 'herbivoro');
 
 insert into viveiro(tipo_viveiro) values
 ('fechado'), ('aquatico'), ('aquatico'), ('naturalista'), 
@@ -215,8 +215,8 @@ insert into atende (id_func, id_pet) values
 ('10000000002', 'AN0019'),
 ('10000000003', 'AN0020'), ('10000000001', 'AN0020');
 
-insert into especie (nome_cientifico, nome_popular, reino, tipo_alimentacao) values
-('Cyanopsitta spixii', 'Ararinha-azul', 'Animalia', 'herbivoro');
+insert into especie (nome_cientifico, nome_popular, classe, tipo_alimentacao) values
+('Cyanopsitta spixii', 'Ararinha-azul', 'Ave', 'herbivoro');
 
 insert into viveiro(tipo_viveiro) values ('naturalista');
 

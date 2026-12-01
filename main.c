@@ -12,6 +12,9 @@
 #include "dao/veterinario_dao.h"
 #include "dao/vet_atende_pet_dao.h"
 #include "dao/func_faz_manut_dao.h"
+#include "dao/visitante_dao.h"
+#include "dao/ingresso_dao.h"
+#include "dao/telefone_dao.h"
 
 void ler_texto(const char *prompt, char *dest, int tam) {
     printf("%s", prompt);
@@ -650,6 +653,160 @@ void menu_faz(MYSQL *conn) {
     }
 }
 
+void menu_visitantes(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR VISITANTES ===\n");
+        printf("1. Cadastrar visitante\n");
+        printf("2. Listar visitantes\n");
+        printf("3. Atualizar visitante\n");
+        printf("4. Remover visitante\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Visitante vis;
+            ler_texto("CPF (11 digitos): ", vis.cpf_v, sizeof(vis.cpf_v));
+            ler_texto("Nome: ", vis.nome, sizeof(vis.nome));
+            ler_texto("Data de nascimento (AAAA-MM-DD): ", vis.data_nasc, sizeof(vis.data_nasc));
+            ler_texto("Estudante (1 - Sim | 0 - Nao): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &vis.condicao_estudante);
+
+            if (visitante_inserir(conn, &vis)) printf("Visitante cadastrado!\n");
+        } else if (opcao == 2) {
+            visitante_listar(conn);
+        } else if (opcao == 3) {
+            Visitante vis;
+            visitante_listar(conn);
+            ler_texto("CPF do visitante a atualizar: ", vis.cpf_v, sizeof(vis.cpf_v));
+            ler_texto("Novo nome: ", vis.nome, sizeof(vis.nome));
+            ler_texto("Nova data de nascimento (AAAA-MM-DD): ", vis.data_nasc, sizeof(vis.data_nasc));
+            ler_texto("Estudante (1 - Sim | 0 - Nao): ", buf, sizeof(buf));
+            sscanf(buf, "%d", &vis.condicao_estudante);
+
+            if (visitante_atualizar(conn, &vis)) printf("Visitante atualizado!\n");
+            else printf("Nenhum visitante encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char cpf[12];
+            visitante_listar(conn);
+            ler_texto("CPF do visitante a remover: ", cpf, sizeof(cpf));
+            if (visitante_deletar(conn, cpf)) printf("Visitante removido!\n");
+            else printf("Visitante nao encontrado.\n");
+        }
+    }
+}
+
+void menu_ingressos(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR INGRESSOS ===\n");
+        printf("1. Cadastrar ingresso\n");
+        printf("2. Listar ingressos\n");
+        printf("3. Atualizar ingresso\n");
+        printf("4. Remover ingresso\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Ingresso ing;
+            ler_texto("Tipo do ingresso (ex: inteira, meia): ", ing.tipo_ingresso, sizeof(ing.tipo_ingresso));
+            ler_texto("Data e hora (AAAA-MM-DD HH:MM:SS): ", ing.data_hora, sizeof(ing.data_hora));
+            ler_texto("Forma de pagamento (ex: pix, cartao, dinheiro): ", ing.forma_pagamento, sizeof(ing.forma_pagamento));
+
+            printf("\n--- Visitantes disponiveis ---\n");
+            visitante_listar(conn);
+            ler_texto("CPF do visitante: ", ing.cpf_v, sizeof(ing.cpf_v));
+
+            printf("\n--- Funcionarios disponiveis ---\n");
+            funcionario_listar(conn);
+            ler_texto("CPF do funcionario vendedor: ", ing.cpf_f, sizeof(ing.cpf_f));
+
+            if (ingresso_inserir(conn, &ing)) printf("Ingresso #%d cadastrado!\n", ing.cod_ingresso);
+        } else if (opcao == 2) {
+            ingresso_listar(conn);
+        } else if (opcao == 3) {
+            Ingresso ing;
+            ingresso_listar(conn);
+            ler_texto("Codigo do ingresso a atualizar: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &ing.cod_ingresso);
+            ler_texto("Novo tipo do ingresso: ", ing.tipo_ingresso, sizeof(ing.tipo_ingresso));
+            ler_texto("Nova data e hora (AAAA-MM-DD HH:MM:SS): ", ing.data_hora, sizeof(ing.data_hora));
+            ler_texto("Nova forma de pagamento: ", ing.forma_pagamento, sizeof(ing.forma_pagamento));
+
+            printf("\n--- Visitantes disponiveis ---\n");
+            visitante_listar(conn);
+            ler_texto("Novo CPF do visitante: ", ing.cpf_v, sizeof(ing.cpf_v));
+
+            printf("\n--- Funcionarios disponiveis ---\n");
+            funcionario_listar(conn);
+            ler_texto("Novo CPF do funcionario vendedor: ", ing.cpf_f, sizeof(ing.cpf_f));
+
+            if (ingresso_atualizar(conn, &ing)) printf("Ingresso atualizado!\n");
+            else printf("Nenhum ingresso encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            int cod;
+            ingresso_listar(conn);
+            ler_texto("Codigo do ingresso a remover: ", buf, sizeof(buf));
+            sscanf(buf, "%d", &cod);
+            if (ingresso_deletar(conn, cod)) printf("Ingresso removido!\n");
+            else printf("Ingresso nao encontrado.\n");
+        }
+    }
+}
+
+void menu_telefones(MYSQL *conn) {
+    int opcao = -1;
+    char buf[32];
+
+    while (opcao != 0) {
+        printf("\n=== GERENCIAR TELEFONES ===\n");
+        printf("1. Cadastrar telefone\n");
+        printf("2. Listar telefones\n");
+        printf("3. Atualizar telefone\n");
+        printf("4. Remover telefone\n");
+        printf("0. Voltar\n");
+        ler_texto("Escolha: ", buf, sizeof(buf));
+        sscanf(buf, "%d", &opcao);
+
+        if (opcao == 1) {
+            Telefone tel;
+            printf("\n--- Funcionarios disponiveis ---\n");
+            funcionario_listar(conn);
+            ler_texto("CPF do funcionario: ", tel.cpf_f, sizeof(tel.cpf_f));
+            ler_texto("Numero do telefone: ", tel.num_telefone, sizeof(tel.num_telefone));
+
+            if (telefone_inserir(conn, &tel)) printf("Telefone cadastrado!\n");
+        } else if (opcao == 2) {
+            telefone_listar(conn);
+        } else if (opcao == 3) {
+            Telefone antigo;
+            char novo_num[16];
+
+            telefone_listar(conn);
+            ler_texto("CPF do funcionario: ", antigo.cpf_f, sizeof(antigo.cpf_f));
+            ler_texto("Numero atual do telefone: ", antigo.num_telefone, sizeof(antigo.num_telefone));
+            ler_texto("Novo numero do telefone: ", novo_num, sizeof(novo_num));
+
+            if (telefone_atualizar(conn, &antigo, novo_num)) printf("Telefone atualizado!\n");
+            else printf("Nenhum telefone encontrado (ou dados identicos).\n");
+        } else if (opcao == 4) {
+            char cpf[12], num[16];
+            telefone_listar(conn);
+            ler_texto("CPF do funcionario: ", cpf, sizeof(cpf));
+            ler_texto("Numero do telefone a remover: ", num, sizeof(num));
+
+            if (telefone_deletar(conn, num, cpf)) printf("Telefone removido!\n");
+            else printf("Telefone nao encontrado.\n");
+        }
+    }
+}
+
 int main(void) {
     MYSQL *conn = db_conectar();
     if (!conn) return 1;
@@ -685,6 +842,9 @@ int main(void) {
         else if (opcao == 9) menu_veterinarios(conn);
         else if (opcao == 10) menu_atende(conn);
         else if (opcao == 11) menu_faz(conn);
+        else if (opcao == 12) menu_visitantes(conn);
+        else if (opcao == 13) menu_ingressos(conn);
+        else if (opcao == 14) menu_telefones(conn);
     }
 
     db_desconectar(conn);
