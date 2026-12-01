@@ -1,3 +1,5 @@
+<img src="docs/Animiguinhos.png"/>
+
 # ZooTeca Animiguinhos
 Projeto de Banco de Dados da disciplina de Banco de Dados em 2026.2 na Universidade de Brasília.
 
