@@ -835,6 +835,9 @@ int main(void) {
         printf("9. Gerenciar Veterinarios\n");
         printf("10. Gerenciar Atendimento a Animais\n");
         printf("11. Gerenciar Manutencoes Realizadas\n");
+        printf("12. Gerenciar Visitantes\n");
+        printf("13. Gerenciar Ingressos\n");
+        printf("14. Gerenciar Telefones de Funcionarios\n");
         printf("0. Sair\n");
         ler_texto("Escolha: ", buf, sizeof(buf));
         sscanf(buf, "%d", &opcao);
